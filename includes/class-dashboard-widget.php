@@ -29,7 +29,7 @@ class CFA_Dashboard_Widget {
         if (current_user_can('edit_posts')) {
             wp_add_dashboard_widget(
                 'cfa_oldest_content',
-                __('📅 Content Freshness Alert', 'content-freshness-alert'),
+                __('Content Freshness Alert', 'content-freshness-alert'),
                 array($this, 'render_widget'),
                 null,
                 null,
