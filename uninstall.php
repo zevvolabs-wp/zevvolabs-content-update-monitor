@@ -14,15 +14,15 @@ if (!defined('WP_UNINSTALL_PLUGIN')) {
 }
 
 // Clear scheduled cron events
-wp_clear_scheduled_hook('cfa_daily_age_update');
+wp_clear_scheduled_hook('cfm_daily_age_update');
 
 // Clear transients
-delete_transient('cfa_dashboard_widget_data');
+delete_transient('cfm_dashboard_widget_data');
 
 // Remove post meta for all posts
 // Use delete_post_meta_by_key for each meta key (WordPress best practice)
-delete_post_meta_by_key('_cfa_age_days');
-delete_post_meta_by_key('_cfa_age_category');
+delete_post_meta_by_key('_cfm_age_days');
+delete_post_meta_by_key('_cfm_age_category');
 
 // Note: We intentionally do NOT delete the plugin files themselves
 // WordPress handles that automatically during plugin deletion

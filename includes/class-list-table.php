@@ -13,7 +13,7 @@ if (!defined('ABSPATH')) {
 /**
  * Handles list table column integration for posts and pages
  */
-class CFA_List_Table {
+class CFM_List_Table {
 
     /**
      * Constructor
@@ -65,32 +65,34 @@ class CFA_List_Table {
         
         $post = get_post($post_id);
         if (!$post || $post->post_status !== 'publish') {
-            echo '<span class="cfa-age-draft">—</span>';
+            echo '<span class="cfm-age-draft">—</span>';
             return;
         }
         
         // Try to get cached age data first
-        $age_days = get_post_meta($post_id, '_cfa_age_days', true);
-        $category = get_post_meta($post_id, '_cfa_age_category', true);
+        $age_days = get_post_meta($post_id, '_cfm_age_days', true);
+        $category = get_post_meta($post_id, '_cfm_age_category', true);
         
         // If no cached data, calculate on the fly
         if ($age_days === '' || $category === '') {
-            $age_days = CFA_Age_Calculator::calculate_age($post_id);
-            $category = CFA_Age_Calculator::get_age_category($age_days);
+            $age_days = CFM_Age_Calculator::calculate_age($post_id);
+            $category = CFM_Age_Calculator::get_age_category($age_days);
             
             // Cache for future use
-            update_post_meta($post_id, '_cfa_age_days', $age_days);
-            update_post_meta($post_id, '_cfa_age_category', $category);
+            update_post_meta($post_id, '_cfm_age_days', $age_days);
+            update_post_meta($post_id, '_cfm_age_category', $category);
         }
         
-        $display = CFA_Age_Calculator::format_age_display($age_days);
+        $display = CFM_Age_Calculator::format_age_display($age_days);
         $modified_date = get_the_modified_date('', $post_id);
         
         // translators: %s: The date when the post was last modified.
+        $title_text = __('Last modified: %s', 'content-freshness-monitor');
+        $title_text = sprintf($title_text, $modified_date);
         printf(
-            '<span class="cfa-age-%s" title="%s">%s</span>',
+            '<span class="cfm-age-%s" title="%s">%s</span>',
             esc_attr($category),
-            esc_attr(sprintf(__('Last modified: %s', 'content-freshness-monitor'), $modified_date)),
+            esc_attr($title_text),
             esc_html($display)
         );
     }
@@ -115,10 +117,10 @@ class CFA_List_Table {
         // Only on dashboard and list table pages
         if ($hook === 'index.php' || $hook === 'edit.php') {
             wp_enqueue_style(
-                'cfa-admin-styles',
-                CFA_PLUGIN_URL . 'assets/css/admin-styles.css',
+                'cfm-admin-styles',
+                CFM_PLUGIN_URL . 'assets/css/admin-styles.css',
                 array(),
-                CFA_VERSION
+                CFM_VERSION
             );
         }
     }

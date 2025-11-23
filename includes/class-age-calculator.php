@@ -13,13 +13,13 @@ if (!defined('ABSPATH')) {
 /**
  * Handles age calculation, categorization, and formatting for posts
  */
-class CFA_Age_Calculator {
+class CFM_Age_Calculator {
 
     /**
      * Constructor
      */
     public function __construct() {
-        add_action('cfa_daily_age_update', array($this, 'update_all_ages'));
+        add_action('cfm_daily_age_update', array($this, 'update_all_ages'));
         add_action('save_post', array($this, 'update_single_post'));
         add_action('delete_post', array($this, 'clear_cache'));
     }
@@ -63,11 +63,11 @@ class CFA_Age_Calculator {
      * @return string Category identifier
      */
     public static function get_age_category($days) {
-        if ($days <= CFA_THRESHOLD_FRESH) {
+        if ($days <= CFM_THRESHOLD_FRESH) {
             return 'fresh';
-        } elseif ($days <= CFA_THRESHOLD_AGING) {
+        } elseif ($days <= CFM_THRESHOLD_AGING) {
             return 'aging';
-        } elseif ($days <= CFA_THRESHOLD_STALE) {
+        } elseif ($days <= CFM_THRESHOLD_STALE) {
             return 'stale';
         } else {
             return 'very-stale';
@@ -87,24 +87,19 @@ class CFA_Age_Calculator {
             return __('1 day ago', 'content-freshness-monitor');
         } elseif ($days < 30) {
             // translators: %d: Number of days.
-            return sprintf(
-                _n('%d day ago', '%d days ago', $days, 'content-freshness-monitor'),
-                $days
-            );
+            $days_text = _n('%d day ago', '%d days ago', $days, 'content-freshness-monitor');
+            return sprintf($days_text, $days);
         } elseif ($days < 365) {
             $months = floor($days / 30);
             // translators: %d: Number of months.
-            return sprintf(
-                _n('%d month ago', '%d months ago', $months, 'content-freshness-monitor'),
-                $months
-            );
+            $months_text = _n('%d month ago', '%d months ago', $months, 'content-freshness-monitor');
+            return sprintf($months_text, $months);
         } else {
             $years = round($days / 365, 1);
+            $years_formatted = number_format_i18n($years, 1);
             // translators: %s: Number of years (formatted with decimals).
-            return sprintf(
-                __('%s years ago', 'content-freshness-monitor'),
-                number_format_i18n($years, 1)
-            );
+            $years_text = __('%s years ago', 'content-freshness-monitor');
+            return sprintf($years_text, $years_formatted);
         }
     }
 
@@ -143,7 +138,8 @@ class CFA_Age_Calculator {
         
         // Error handling for get_posts
         if (is_wp_error($post_ids)) {
-            error_log('CFA: Failed to get posts for age update - ' . $post_ids->get_error_message());
+            // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log
+            error_log('CFM: Failed to get posts for age update - ' . $post_ids->get_error_message());
             return;
         }
         
@@ -159,8 +155,8 @@ class CFA_Age_Calculator {
                 $age_days = self::calculate_age($post_id);
                 $category = self::get_age_category($age_days);
                 
-                $meta_result1 = update_post_meta($post_id, '_cfa_age_days', $age_days);
-                $meta_result2 = update_post_meta($post_id, '_cfa_age_category', $category);
+                $meta_result1 = update_post_meta($post_id, '_cfm_age_days', $age_days);
+                $meta_result2 = update_post_meta($post_id, '_cfm_age_category', $category);
                 
                 if ($meta_result1 !== false && $meta_result2 !== false) {
                     $processed_count++;
@@ -168,18 +164,20 @@ class CFA_Age_Calculator {
                     $error_count++;
                 }
             } catch (Exception $e) {
-                error_log('CFA: Error updating post ' . $post_id . ' - ' . $e->getMessage());
+                // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log
+                error_log('CFM: Error updating post ' . $post_id . ' - ' . $e->getMessage());
                 $error_count++;
             }
         }
         
         // Log results
         if ($error_count > 0) {
-            error_log("CFA: Age update completed - {$processed_count} successful, {$error_count} errors");
+            // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log
+            error_log("CFM: Age update completed - {$processed_count} successful, {$error_count} errors");
         }
         
         // Clear dashboard cache to reflect updates
-        delete_transient('cfa_dashboard_widget_data');
+        delete_transient('cfm_dashboard_widget_data');
     }
 
     /**
@@ -206,13 +204,14 @@ class CFA_Age_Calculator {
             $age_days = self::calculate_age($post_id);
             $category = self::get_age_category($age_days);
             
-            update_post_meta($post_id, '_cfa_age_days', $age_days);
-            update_post_meta($post_id, '_cfa_age_category', $category);
+            update_post_meta($post_id, '_cfm_age_days', $age_days);
+            update_post_meta($post_id, '_cfm_age_category', $category);
             
             // Clear dashboard cache
-            delete_transient('cfa_dashboard_widget_data');
+            delete_transient('cfm_dashboard_widget_data');
         } catch (Exception $e) {
-            error_log('CFA: Error updating single post ' . $post_id . ' - ' . $e->getMessage());
+            // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log
+            error_log('CFM: Error updating single post ' . $post_id . ' - ' . $e->getMessage());
         }
     }
 
@@ -231,6 +230,6 @@ class CFA_Age_Calculator {
             return;
         }
         
-        delete_transient('cfa_dashboard_widget_data');
+        delete_transient('cfm_dashboard_widget_data');
     }
 }

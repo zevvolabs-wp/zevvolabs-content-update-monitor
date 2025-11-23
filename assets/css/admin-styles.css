@@ -4,71 +4,71 @@
  */
 
 /* Age Category Colors - WCAG AA Compliant */
-.cfa-age-fresh {
+.cfm-age-fresh {
     color: #2E7D32; /* Darker green for better contrast */
     font-weight: 500;
 }
 
-.cfa-age-aging {
+.cfm-age-aging {
     color: #B8860B; /* Darker yellow for better contrast */
     font-weight: 500;
 }
 
-.cfa-age-stale {
+.cfm-age-stale {
     color: #E65100; /* Darker orange for better contrast */
     font-weight: 600;
 }
 
-.cfa-age-very-stale {
+.cfm-age-very-stale {
     color: #C62828; /* Darker red for better contrast */
     font-weight: 700;
 }
 
-.cfa-age-draft {
+.cfm-age-draft {
     color: #666666;
     font-style: italic;
 }
 
 /* Dashboard Widget */
-.cfa-post-list {
+.cfm-post-list {
     margin: 0;
     padding: 0;
     list-style: none;
 }
 
-.cfa-post-list li {
+.cfm-post-list li {
     padding: 8px 0;
     border-bottom: 1px solid #f0f0f0;
 }
 
-.cfa-post-list li:last-child {
+.cfm-post-list li:last-child {
     border-bottom: none;
 }
 
-.cfa-post-list a {
+.cfm-post-list a {
     text-decoration: none;
     color: #2271b1;
     transition: color 0.2s ease;
 }
 
-.cfa-post-list a:hover {
+.cfm-post-list a:hover {
     color: #135e96;
 }
 
 /* Focus states for accessibility */
-.cfa-post-list a:focus {
+.cfm-post-list a:focus {
     outline: 2px solid #2271b1;
     outline-offset: 2px;
     border-radius: 2px;
 }
 
-.cfa-age-text {
+.cfm-age-text {
     font-size: 0.9em;
     opacity: 0.8;
 }
 
 /* Help Section */
-.cfa-help-section {
+.cfm-help-section {
     background: #f8f9fa;
     border: 1px solid #e1e5e9;
     border-radius: 4px;
@@ -76,30 +76,30 @@
     margin-bottom: 15px;
 }
 
-.cfa-help-text {
+.cfm-help-text {
     margin: 0 0 10px 0;
     font-size: 13px;
     line-height: 1.4;
 }
 
-.cfa-legend {
+.cfm-legend {
     font-size: 12px;
     line-height: 1.3;
 }
 
-.cfa-legend-item {
+.cfm-legend-item {
     display: inline-block;
     margin-right: 8px;
     margin-bottom: 4px;
 }
 
-.cfa-legend-item span {
+.cfm-legend-item span {
     font-weight: bold;
     margin-right: 3px;
 }
 
 /* Quick Stats */
-.cfa-stats {
+.cfm-stats {
     display: flex;
     gap: 15px;
     margin-bottom: 15px;
@@ -108,53 +108,53 @@
     border-radius: 4px;
 }
 
-.cfa-stats-item {
+.cfm-stats-item {
     text-align: center;
     flex: 1;
 }
 
-.cfa-stats-number {
+.cfm-stats-number {
     display: block;
     font-size: 18px;
     font-weight: bold;
     color: #2271b1;
 }
 
-.cfa-stats-label {
+.cfm-stats-label {
     display: block;
     font-size: 11px;
     color: #666;
     margin-top: 2px;
 }
 
-.cfa-stats-warning .cfa-stats-number {
+.cfm-stats-warning .cfm-stats-number {
     color: #C62828;
 }
 
-.cfa-stats-info .cfa-stats-number {
+.cfm-stats-info .cfm-stats-number {
     color: #B8860B;
 }
 
 /* Action Buttons */
-.cfa-action-buttons {
+.cfm-action-buttons {
     margin-top: 15px;
     padding-top: 15px;
     border-top: 1px solid #f0f0f0;
     text-align: center;
 }
 
-.cfa-action-buttons .button {
+.cfm-action-buttons .button {
     margin: 0 5px 5px 0;
     font-size: 12px;
 }
 
 /* Empty State */
-.cfa-empty-state {
+.cfm-empty-state {
     text-align: center;
     padding: 20px;
 }
 
-.cfa-empty-state p {
+.cfm-empty-state p {
     margin-bottom: 15px;
     color: #666;
 }
@@ -174,22 +174,22 @@
 
 /* High contrast mode support */
 @media (prefers-contrast: high) {
-    .cfa-age-fresh {
+    .cfm-age-fresh {
         color: #1B5E20;
         font-weight: 600;
     }
     
-    .cfa-age-aging {
+    .cfm-age-aging {
         color: #8B6914;
         font-weight: 600;
     }
     
-    .cfa-age-stale {
+    .cfm-age-stale {
         color: #BF360C;
         font-weight: 700;
     }
     
-    .cfa-age-very-stale {
+    .cfm-age-very-stale {
         color: #B71C1C;
         font-weight: 800;
     }
@@ -197,7 +197,7 @@
 
 /* Reduced motion support */
 @media (prefers-reduced-motion: reduce) {
-    .cfa-post-list a {
+    .cfm-post-list a {
         transition: none;
     }
 }
@@ -208,24 +208,24 @@
         display: none; /* Hide on mobile - Screen Options still works */
     }
     
-    .cfa-post-list li {
+    .cfm-post-list li {
         padding: 6px 0;
     }
     
-    .cfa-age-text {
+    .cfm-age-text {
         font-size: 0.85em;
     }
     
-    .cfa-stats {
+    .cfm-stats {
         flex-direction: column;
         gap: 10px;
     }
     
-    .cfa-legend {
+    .cfm-legend {
         font-size: 11px;
     }
     
-    .cfa-action-buttons .button {
+    .cfm-action-buttons .button {
         display: block;
         width: 100%;
         margin-bottom: 8px;
