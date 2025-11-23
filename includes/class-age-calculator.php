@@ -86,18 +86,21 @@ class CFA_Age_Calculator {
         } elseif ($days === 1) {
             return __('1 day ago', 'content-freshness-monitor');
         } elseif ($days < 30) {
+            // translators: %d: Number of days.
             return sprintf(
                 _n('%d day ago', '%d days ago', $days, 'content-freshness-monitor'),
                 $days
             );
         } elseif ($days < 365) {
             $months = floor($days / 30);
+            // translators: %d: Number of months.
             return sprintf(
                 _n('%d month ago', '%d months ago', $months, 'content-freshness-monitor'),
                 $months
             );
         } else {
             $years = round($days / 365, 1);
+            // translators: %s: Number of years (formatted with decimals).
             return sprintf(
                 __('%s years ago', 'content-freshness-monitor'),
                 number_format_i18n($years, 1)

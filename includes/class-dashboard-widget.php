@@ -126,6 +126,7 @@ class CFA_Dashboard_Widget {
         );
         
         if ($edit_link) {
+            // translators: %s: The date when the post was last modified.
             printf(
                 '<a href="%s" title="%s">%s</a>',
                 esc_url($edit_link),
@@ -133,6 +134,7 @@ class CFA_Dashboard_Widget {
                 esc_html($title)
             );
         } else {
+            // translators: %s: The date when the post was last modified.
             printf(
                 '<span title="%s">%s</span>',
                 esc_attr(sprintf(__('Last modified: %s', 'content-freshness-monitor'), $modified_date)),

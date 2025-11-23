@@ -86,6 +86,7 @@ class CFA_List_Table {
         $display = CFA_Age_Calculator::format_age_display($age_days);
         $modified_date = get_the_modified_date('', $post_id);
         
+        // translators: %s: The date when the post was last modified.
         printf(
             '<span class="cfa-age-%s" title="%s">%s</span>',
             esc_attr($category),
