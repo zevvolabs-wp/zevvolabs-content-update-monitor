@@ -2,7 +2,7 @@
 /**
  * List Table Class
  *
- * @package ContentFreshnessAlert
+ * @package ContentFreshnessMonitor
  */
 
 // Prevent direct file access
@@ -45,7 +45,7 @@ class CFA_List_Table {
         foreach ($columns as $key => $value) {
             $new_columns[$key] = $value;
             if ($key === 'date') {
-                $new_columns['content_age'] = __('Content Age', 'content-freshness-alert');
+                $new_columns['content_age'] = __('Content Age', 'content-freshness-monitor');
             }
         }
         
@@ -89,7 +89,7 @@ class CFA_List_Table {
         printf(
             '<span class="cfa-age-%s" title="%s">%s</span>',
             esc_attr($category),
-            esc_attr(sprintf(__('Last modified: %s', 'content-freshness-alert'), $modified_date)),
+            esc_attr(sprintf(__('Last modified: %s', 'content-freshness-monitor'), $modified_date)),
             esc_html($display)
         );
     }

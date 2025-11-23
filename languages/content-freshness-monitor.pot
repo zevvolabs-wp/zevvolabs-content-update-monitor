@@ -1,12 +1,12 @@
-# Content Freshness Alert
+# Content Freshness Monitor
 # Copyright (C) 2025 zevvolabs
-# This file is distributed under the same license as the Content Freshness Alert package.
+# This file is distributed under the same license as the Content Freshness Monitor package.
 # zevvolabs, 2025.
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: Content Freshness Alert 1.0.0\n"
-"Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/content-freshness-alert/\n"
+"Project-Id-Version: Content Freshness Monitor 1.0.0\n"
+"Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/content-freshness-monitor/\n"
 "POT-Creation-Date: 2025-01-03 12:00+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
@@ -17,7 +17,7 @@ msgstr ""
 "X-Generator: Poedit 3.0\n"
 
 #: includes/class-dashboard-widget.php:32
-msgid "Content Freshness Alert"
+msgid "Content Freshness Monitor"
 msgstr ""
 
 #: includes/class-dashboard-widget.php:53
@@ -105,3 +105,4 @@ msgstr[1] ""
 #: includes/class-age-calculator.php:102
 msgid "%s years ago"
 msgstr ""
+

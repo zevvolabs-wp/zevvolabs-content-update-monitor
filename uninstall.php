@@ -1,11 +1,11 @@
 <?php
 /**
- * Uninstall script for Content Freshness Alert
+ * Uninstall script for Content Freshness Monitor
  *
  * This file is executed when the plugin is deleted via WordPress admin.
  * It cleans up all plugin data including post meta and cron jobs.
  *
- * @package ContentFreshnessAlert
+ * @package ContentFreshnessMonitor
  */
 
 // If uninstall not called from WordPress, exit

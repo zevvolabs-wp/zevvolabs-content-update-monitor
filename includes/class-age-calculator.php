@@ -2,7 +2,7 @@
 /**
  * Age Calculator Class
  *
- * @package ContentFreshnessAlert
+ * @package ContentFreshnessMonitor
  */
 
 // Prevent direct file access
@@ -82,24 +82,24 @@ class CFA_Age_Calculator {
      */
     public static function format_age_display($days) {
         if ($days === 0) {
-            return __('Today', 'content-freshness-alert');
+            return __('Today', 'content-freshness-monitor');
         } elseif ($days === 1) {
-            return __('1 day ago', 'content-freshness-alert');
+            return __('1 day ago', 'content-freshness-monitor');
         } elseif ($days < 30) {
             return sprintf(
-                _n('%d day ago', '%d days ago', $days, 'content-freshness-alert'),
+                _n('%d day ago', '%d days ago', $days, 'content-freshness-monitor'),
                 $days
             );
         } elseif ($days < 365) {
             $months = floor($days / 30);
             return sprintf(
-                _n('%d month ago', '%d months ago', $months, 'content-freshness-alert'),
+                _n('%d month ago', '%d months ago', $months, 'content-freshness-monitor'),
                 $months
             );
         } else {
             $years = round($days / 365, 1);
             return sprintf(
-                __('%s years ago', 'content-freshness-alert'),
+                __('%s years ago', 'content-freshness-monitor'),
                 number_format_i18n($years, 1)
             );
         }

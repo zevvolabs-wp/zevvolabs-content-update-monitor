@@ -1,4 +1,4 @@
-=== Content Freshness Alert ===
+=== Content Freshness Monitor ===
 Contributors: zevvolabs
 Tags: content, seo, monitoring, dashboard, analytics
 Requires at least: 5.8
@@ -9,11 +9,11 @@ License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 Donate link: https://ko-fi.com/zevvolabs
 
-Monitor content age and receive alerts for outdated posts needing updates. Dashboard widget shows oldest content with color-coded indicators.
+Monitor content age and track outdated posts needing updates. Dashboard widget shows oldest content with color-coded indicators.
 
 == Description ==
 
-Content Freshness Alert is a powerful WordPress plugin designed to help website owners, bloggers, and content marketers identify outdated content that may be hurting their SEO rankings and user engagement. This essential SEO tool provides instant visual indicators of content age through an intuitive dashboard widget and comprehensive list table columns.
+Content Freshness Monitor is a powerful WordPress plugin designed to help website owners, bloggers, and content marketers identify outdated content that may be hurting their SEO rankings and user engagement. This essential SEO tool provides instant visual indicators of content age through an intuitive dashboard widget and comprehensive list table columns.
 
 **🚀 Key Features:**
 
@@ -74,7 +74,7 @@ This plugin prioritizes your privacy and security. It processes only your existi
 
 1. Log in to your WordPress admin dashboard
 2. Navigate to **Plugins > Add New**
-3. Search for "Content Freshness Alert"
+3. Search for "Content Freshness Monitor"
 4. Click **Install Now** and then **Activate**
 5. The dashboard widget will appear immediately in your admin sidebar
 
@@ -89,7 +89,7 @@ This plugin prioritizes your privacy and security. It processes only your existi
 **Method 3: FTP Upload**
 
 1. Extract the ZIP file to your computer
-2. Upload the `content-freshness-alert` folder to `/wp-content/plugins/`
+2. Upload the `content-freshness-monitor` folder to `/wp-content/plugins/`
 3. Activate the plugin through the **Plugins** menu in WordPress admin
 
 **⚡ Quick Start:**
@@ -106,7 +106,7 @@ No configuration required - the plugin works instantly!
 
 = Does this plugin require any configuration? =
 
-No! Content Freshness Alert works immediately after activation. The dashboard widget appears automatically, and the Content Age column is added to your posts and pages lists without any setup required.
+No! Content Freshness Monitor works immediately after activation. The dashboard widget appears automatically, and the Content Age column is added to your posts and pages lists without any setup required.
 
 = How does the plugin calculate content age? =
 
@@ -123,7 +123,7 @@ These categories are based on SEO best practices and search engine behavior patt
 
 = Does the plugin slow down my website? =
 
-Absolutely not! Content Freshness Alert is designed for optimal performance:
+Absolutely not! Content Freshness Monitor is designed for optimal performance:
 * Uses WordPress cron for background processing
 * Implements intelligent caching to minimize database queries
 * Only loads on admin pages where needed
@@ -139,7 +139,7 @@ Version 1.0.0 focuses on Posts and Pages for maximum compatibility and performan
 
 = Is the plugin translation ready? =
 
-Yes! Content Freshness Alert is fully translation ready with:
+Yes! Content Freshness Monitor is fully translation ready with:
 * Complete POT file included
 * All user-facing strings properly internationalized
 * Ready for translation into any language
@@ -147,7 +147,7 @@ Yes! Content Freshness Alert is fully translation ready with:
 
 = How does this help with SEO? =
 
-Content Freshness Alert helps improve SEO by:
+Content Freshness Monitor helps improve SEO by:
 * Identifying stale content that may be losing search rankings
 * Providing visual cues for content update priorities
 * Supporting content audit and optimization workflows
@@ -156,7 +156,7 @@ Content Freshness Alert helps improve SEO by:
 
 = Does the plugin work with multisite installations? =
 
-Yes! Content Freshness Alert is fully compatible with WordPress multisite installations and will work on individual sites within the network.
+Yes! Content Freshness Monitor is fully compatible with WordPress multisite installations and will work on individual sites within the network.
 
 = What happens when I uninstall the plugin? =
 
@@ -168,11 +168,11 @@ The plugin includes a complete uninstall script that:
 
 = Is there a pro version available? =
 
-Content Freshness Alert is currently available as a free plugin. Premium features may be considered based on community feedback and demand.
+Content Freshness Monitor is currently available as a free plugin. Premium features may be considered based on community feedback and demand.
 
 == Screenshots ==
 
-1. **Dashboard Widget Overview** - WordPress admin dashboard showing the Content Freshness Alert widget with help text, color legend, quick stats, and list of oldest content with color-coded age indicators
+1. **Dashboard Widget Overview** - WordPress admin dashboard showing the Content Freshness Monitor widget with help text, color legend, quick stats, and list of oldest content with color-coded age indicators
 2. **Posts List with Age Column** - Posts management screen displaying the Content Age column with various age categories and color coding for easy content assessment
 3. **Pages List with Age Column** - Pages management screen showing the Content Age column integration with WordPress's native interface
 4. **Detailed Age Indicators** - Close-up view of different age categories with their respective colors and formatting, demonstrating the visual clarity of the system
@@ -197,13 +197,13 @@ Content Freshness Alert is currently available as a free plugin. Premium feature
 == Upgrade Notice ==
 
 = 1.0.0 =
-Initial release of Content Freshness Alert. This is a complete, production-ready plugin with no upgrade needed. Future versions will include additional features based on community feedback.
+Initial release of Content Freshness Monitor. This is a complete, production-ready plugin with no upgrade needed. Future versions will include additional features based on community feedback.
 
 == Support ==
 
 **Getting Help:**
 
-* **WordPress.org Support Forum**: [Visit our support forum](https://wordpress.org/support/plugin/content-freshness-alert/) for community support and discussions
+* **WordPress.org Support Forum**: [Visit our support forum](https://wordpress.org/support/plugin/content-freshness-monitor/) for community support and discussions
 * **Documentation**: Comprehensive documentation available in the plugin files
 * **Bug Reports**: Report issues through the WordPress.org support forum
 * **Feature Requests**: Suggest new features through the support forum
@@ -232,7 +232,7 @@ If you find this plugin helpful, consider supporting its development:
 
 **Data Processing:**
 
-Content Freshness Alert is designed with privacy and security as top priorities:
+Content Freshness Monitor is designed with privacy and security as top priorities:
 
 * **No Data Collection**: The plugin does not collect, store, or transmit any personal data
 * **Local Processing Only**: All age calculations are performed locally on your WordPress installation

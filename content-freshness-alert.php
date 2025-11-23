@@ -1,8 +1,8 @@
 <?php
 /**
- * Plugin Name:       Content Freshness Alert
- * Plugin URI:        https://wordpress.org/plugins/content-freshness-alert/
- * Description:       Monitor content age and receive alerts for outdated posts needing updates. Dashboard widget shows oldest content with color-coded indicators.
+ * Plugin Name:       Content Freshness Monitor
+ * Plugin URI:        https://wordpress.org/plugins/content-freshness-monitor/
+ * Description:       Monitor content age and track outdated posts needing updates. Dashboard widget shows oldest content with color-coded indicators.
  * Version:           1.0.0
  * Requires at least: 5.8
  * Requires PHP:      7.4
@@ -10,11 +10,11 @@
  * Author URI:        https://profiles.wordpress.org/zevvolabs/
  * License:           GPL v2 or later
  * License URI:       https://www.gnu.org/licenses/gpl-2.0.html
- * Text Domain:       content-freshness-alert
+ * Text Domain:       content-freshness-monitor
  * Domain Path:       /languages
  * Donate link:       https://ko-fi.com/zevvolabs
  *
- * @package ContentFreshnessAlert
+ * @package ContentFreshnessMonitor
  */
 
 // Prevent direct file access
@@ -41,7 +41,7 @@ add_action('plugins_loaded', 'cfa_init');
 
 function cfa_init() {
     load_plugin_textdomain(
-        'content-freshness-alert',
+        'content-freshness-monitor',
         false,
         dirname(plugin_basename(__FILE__)) . '/languages'
     );
