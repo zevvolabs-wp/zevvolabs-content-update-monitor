@@ -20,15 +20,9 @@ wp_clear_scheduled_hook('cfa_daily_age_update');
 delete_transient('cfa_dashboard_widget_data');
 
 // Remove post meta for all posts
-global $wpdb;
-
-$wpdb->query(
-    $wpdb->prepare(
-        "DELETE FROM {$wpdb->postmeta} WHERE meta_key IN (%s, %s)",
-        '_cfa_age_days',
-        '_cfa_age_category'
-    )
-);
+// Use delete_post_meta_by_key for each meta key (WordPress best practice)
+delete_post_meta_by_key('_cfa_age_days');
+delete_post_meta_by_key('_cfa_age_category');
 
 // Note: We intentionally do NOT delete the plugin files themselves
 // WordPress handles that automatically during plugin deletion

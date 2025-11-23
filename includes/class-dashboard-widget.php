@@ -113,8 +113,8 @@ class CFA_Dashboard_Widget {
         
         // Truncate title if too long
         $title = $post->post_title;
-        if (strlen($title) > 50) {
-            $title = substr($title, 0, 50) . '...';
+        if (mb_strlen($title) > 50) {
+            $title = mb_substr($title, 0, 50) . '...';
         }
         
         $edit_link = get_edit_post_link($post->ID);
@@ -190,14 +190,14 @@ class CFA_Dashboard_Widget {
         
         // Show total posts displayed
         echo '<div class="cfa-stats-item">';
-        echo '<span class="cfa-stats-number">' . count($posts) . '</span>';
+        echo '<span class="cfa-stats-number">' . absint(count($posts)) . '</span>';
         echo '<span class="cfa-stats-label">' . esc_html__('Posts Shown', 'content-freshness-alert') . '</span>';
         echo '</div>';
         
         // Show urgent updates needed (very stale)
         if ($stats['very-stale'] > 0) {
             echo '<div class="cfa-stats-item cfa-stats-warning">';
-            echo '<span class="cfa-stats-number">' . $stats['very-stale'] . '</span>';
+            echo '<span class="cfa-stats-number">' . absint($stats['very-stale']) . '</span>';
             echo '<span class="cfa-stats-label">' . esc_html__('Need Urgent Update', 'content-freshness-alert') . '</span>';
             echo '</div>';
         }
@@ -205,7 +205,7 @@ class CFA_Dashboard_Widget {
         // Show aging content
         if ($stats['aging'] > 0) {
             echo '<div class="cfa-stats-item cfa-stats-info">';
-            echo '<span class="cfa-stats-number">' . $stats['aging'] . '</span>';
+            echo '<span class="cfa-stats-number">' . absint($stats['aging']) . '</span>';
             echo '<span class="cfa-stats-label">' . esc_html__('Aging Content', 'content-freshness-alert') . '</span>';
             echo '</div>';
         }
