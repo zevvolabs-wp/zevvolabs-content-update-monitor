@@ -12,11 +12,16 @@ if (!defined('ABSPATH')) {
 
 /**
  * Handles dashboard widget registration and rendering
+ *
+ * @package ContentFreshnessMonitor
+ * @since 1.0.0
  */
 class CFM_Dashboard_Widget {
 
     /**
      * Constructor
+     *
+     * @since 1.0.0
      */
     public function __construct() {
         add_action('wp_dashboard_setup', array($this, 'register_widget'));
@@ -24,9 +29,12 @@ class CFM_Dashboard_Widget {
 
     /**
      * Register the dashboard widget
+     *
+     * @since 1.0.0
      */
     public function register_widget() {
-        if (current_user_can('edit_posts')) {
+        // Check if user can edit posts and access dashboard
+        if (current_user_can('edit_posts') && current_user_can('read')) {
             wp_add_dashboard_widget(
                 'cfm_oldest_content',
                 __('Content Freshness Monitor', 'content-freshness-monitor'),
@@ -41,8 +49,14 @@ class CFM_Dashboard_Widget {
 
     /**
      * Render the dashboard widget
+     *
+     * @since 1.0.0
      */
     public function render_widget() {
+        // Verify user capabilities before rendering
+        if (!current_user_can('edit_posts') || !current_user_can('read')) {
+            return;
+        }
         $posts = $this->get_oldest_posts();
         
         // Show help text and instructions
@@ -74,28 +88,44 @@ class CFM_Dashboard_Widget {
     /**
      * Get the 25 oldest published posts
      *
+     * @since 1.0.0
      * @return array Array of post objects
      */
     private function get_oldest_posts() {
         $cache_key = 'cfm_dashboard_widget_data';
-        $posts = get_transient($cache_key);
+        $post_ids = get_transient($cache_key);
         
-        if (false === $posts) {
+        if (false === $post_ids) {
             $args = array(
                 'post_type'      => array('post', 'page'),
                 'post_status'    => 'publish',
                 'posts_per_page' => 25,
                 'orderby'        => 'modified',
                 'order'          => 'ASC',
+                'fields'         => 'ids', // Only get IDs for caching
                 'no_found_rows'  => true, // Performance optimization
                 'update_post_meta_cache'  => false,
                 'update_post_term_cache'  => false,
             );
             
             $query = new WP_Query($args);
-            $posts = $query->posts;
+            $post_ids = $query->posts;
             
-            set_transient($cache_key, $posts, HOUR_IN_SECONDS);
+            // Cache post IDs instead of full objects
+            set_transient($cache_key, $post_ids, HOUR_IN_SECONDS);
+        }
+        
+        // Convert IDs to post objects
+        if (empty($post_ids)) {
+            return array();
+        }
+        
+        $posts = array();
+        foreach ($post_ids as $post_id) {
+            $post = get_post($post_id);
+            if ($post) {
+                $posts[] = $post;
+            }
         }
         
         return $posts;
@@ -104,6 +134,7 @@ class CFM_Dashboard_Widget {
     /**
      * Render a single post item in the widget
      *
+     * @since 1.0.0
      * @param WP_Post $post Post object
      */
     private function render_post_item($post) {
@@ -119,6 +150,15 @@ class CFM_Dashboard_Widget {
         
         $edit_link = get_edit_post_link($post->ID);
         $modified_date = get_the_modified_date('', $post->ID);
+        
+        // Get category label for ARIA
+        $category_labels = array(
+            'fresh'      => __('Fresh content', 'content-freshness-monitor'),
+            'aging'      => __('Aging content', 'content-freshness-monitor'),
+            'stale'      => __('Stale content', 'content-freshness-monitor'),
+            'very-stale' => __('Very stale content', 'content-freshness-monitor'),
+        );
+        $category_label = isset($category_labels[$category]) ? $category_labels[$category] : '';
         
         printf(
             '<li class="cfm-age-%s">',
@@ -144,8 +184,11 @@ class CFM_Dashboard_Widget {
             );
         }
         
+        // translators: %1$s: Age category label, %2$s: Formatted age display.
+        $aria_label = sprintf(__('%1$s: %2$s', 'content-freshness-monitor'), $category_label, $display);
         printf(
-            ' <span class="cfm-age-text">(%s)</span>',
+            ' <span class="cfm-age-text" aria-label="%s">(%s)</span>',
+            esc_attr($aria_label),
             esc_html($display)
         );
         
@@ -154,6 +197,8 @@ class CFM_Dashboard_Widget {
     
     /**
      * Render help section with instructions
+     *
+     * @since 1.0.0
      */
     private function render_help_section() {
         echo '<div class="cfm-help-section">';
@@ -163,10 +208,10 @@ class CFM_Dashboard_Widget {
         echo '</p>';
         
         echo '<div class="cfm-legend">';
-        echo '<span class="cfm-legend-item"><span class="cfm-age-fresh">●</span> ' . esc_html__('Fresh (0-6 months)', 'content-freshness-monitor') . '</span> ';
-        echo '<span class="cfm-legend-item"><span class="cfm-age-aging">●</span> ' . esc_html__('Aging (6-12 months)', 'content-freshness-monitor') . '</span><br>';
-        echo '<span class="cfm-legend-item"><span class="cfm-age-stale">●</span> ' . esc_html__('Stale (1-2 years)', 'content-freshness-monitor') . '</span> ';
-        echo '<span class="cfm-legend-item"><span class="cfm-age-very-stale">●</span> ' . esc_html__('Very Stale (2+ years)', 'content-freshness-monitor') . '</span>';
+        echo '<span class="cfm-legend-item"><span class="cfm-age-fresh" aria-label="' . esc_attr__('Fresh content indicator', 'content-freshness-monitor') . '">●</span> ' . esc_html__('Fresh (0-6 months)', 'content-freshness-monitor') . '</span> ';
+        echo '<span class="cfm-legend-item"><span class="cfm-age-aging" aria-label="' . esc_attr__('Aging content indicator', 'content-freshness-monitor') . '">●</span> ' . esc_html__('Aging (6-12 months)', 'content-freshness-monitor') . '</span><br>';
+        echo '<span class="cfm-legend-item"><span class="cfm-age-stale" aria-label="' . esc_attr__('Stale content indicator', 'content-freshness-monitor') . '">●</span> ' . esc_html__('Stale (1-2 years)', 'content-freshness-monitor') . '</span> ';
+        echo '<span class="cfm-legend-item"><span class="cfm-age-very-stale" aria-label="' . esc_attr__('Very stale content indicator', 'content-freshness-monitor') . '">●</span> ' . esc_html__('Very Stale (2+ years)', 'content-freshness-monitor') . '</span>';
         echo '</div>';
         echo '</div>';
     }
@@ -174,6 +219,7 @@ class CFM_Dashboard_Widget {
     /**
      * Render quick stats summary
      *
+     * @since 1.0.0
      * @param array $posts Array of post objects
      */
     private function render_quick_stats($posts) {
@@ -219,6 +265,8 @@ class CFM_Dashboard_Widget {
     
     /**
      * Render action buttons
+     *
+     * @since 1.0.0
      */
     private function render_action_buttons() {
         echo '<div class="cfm-action-buttons">';

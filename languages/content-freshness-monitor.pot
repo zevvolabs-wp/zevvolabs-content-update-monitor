@@ -106,3 +106,63 @@ msgstr[1] ""
 msgid "%s years ago"
 msgstr ""
 
+#: content-freshness-monitor.php:38
+msgid "Content Freshness Monitor requires WordPress 5.8 or higher. Please update WordPress."
+msgstr ""
+
+#: includes/class-dashboard-widget.php:144
+msgid "Fresh content"
+msgstr ""
+
+#: includes/class-dashboard-widget.php:144
+msgid "Aging content"
+msgstr ""
+
+#: includes/class-dashboard-widget.php:144
+msgid "Stale content"
+msgstr ""
+
+#: includes/class-dashboard-widget.php:144
+msgid "Very stale content"
+msgstr ""
+
+#: includes/class-dashboard-widget.php:144
+msgid "%1$s: %2$s"
+msgstr ""
+
+#: includes/class-dashboard-widget.php:186
+msgid "Fresh content indicator"
+msgstr ""
+
+#: includes/class-dashboard-widget.php:187
+msgid "Aging content indicator"
+msgstr ""
+
+#: includes/class-dashboard-widget.php:188
+msgid "Stale content indicator"
+msgstr ""
+
+#: includes/class-dashboard-widget.php:189
+msgid "Very stale content indicator"
+msgstr ""
+
+#: includes/class-list-table.php:95
+msgid "Fresh content"
+msgstr ""
+
+#: includes/class-list-table.php:95
+msgid "Aging content"
+msgstr ""
+
+#: includes/class-list-table.php:95
+msgid "Stale content"
+msgstr ""
+
+#: includes/class-list-table.php:95
+msgid "Very stale content"
+msgstr ""
+
+#: includes/class-list-table.php:101
+msgid "%1$s: %2$s"
+msgstr ""
+
