@@ -29,13 +29,51 @@ jobs:
           tag_name="${tag_name#refs/tags/}"
           echo "TAG_NAME=${tag_name}" >> $GITHUB_ENV
 
-      - name: Create Release
+      - name: Create Clean Release Package
         run: |
           echo "Repository Name: $REPO_NAME"
           echo "Tag Name: $TAG_NAME"
+          
+          # Create initial archive
           git archive --format zip --prefix="${REPO_NAME}/" --output "${REPO_NAME}-${TAG_NAME}.zip" HEAD
-          echo "REPO_NAME=${REPO_NAME}" >> $GITHUB_ENV
-          echo "TAG_NAME=${TAG_NAME}" >> $GITHUB_ENV
+          
+          # Extract the archive to clean it
+          unzip -q "${REPO_NAME}-${TAG_NAME}.zip" -d temp_extract/
+          
+          # Remove unwanted files from the extracted content
+          cd temp_extract/${REPO_NAME}/
+          
+          # Remove Git and GitHub files (not needed in WordPress.org package)
+          rm -rf .github/
+          rm -f .gitignore
+          
+          # Remove development/test files if they exist
+          # Keep readme.txt (required for WordPress.org), remove other markdown files
+          find . -maxdepth 1 -name "*.md" -type f -delete 2>/dev/null || true
+          rm -f *.sql 2>/dev/null || true
+          rm -f *.sh 2>/dev/null || true
+          rm -f bulk-test-data.php 2>/dev/null || true
+          rm -rf scripts/ 2>/dev/null || true
+          
+          # Remove empty screenshots directory if it only contains README
+          if [ -d "screenshots" ] && [ ! -f "screenshots/screenshot-1.png" ]; then
+            rm -rf screenshots/
+          fi
+          
+          # Ensure readme.txt is preserved (required for WordPress.org)
+          if [ ! -f "readme.txt" ]; then
+            echo "Warning: readme.txt not found!"
+          fi
+          
+          # Go back to root and recreate the clean ZIP
+          cd ../../
+          rm -f "${REPO_NAME}-${TAG_NAME}.zip"
+          cd temp_extract/
+          zip -r "../${REPO_NAME}-${TAG_NAME}.zip" "${REPO_NAME}/"
+          cd ../
+          rm -rf temp_extract/
+          
+          echo "Created clean release package: ${REPO_NAME}-${TAG_NAME}.zip"
 
       - name: Upload Release
         uses: softprops/action-gh-release@v1
