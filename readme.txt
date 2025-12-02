@@ -89,7 +89,7 @@ This plugin prioritizes your privacy and security. It processes only your existi
 **Method 3: FTP Upload**
 
 1. Extract the ZIP file to your computer
-2. Upload the `content-freshness-monitor` folder to `/wp-content/plugins/`
+2. Upload the `content-freshness-tracker` folder to `/wp-content/plugins/`
 3. Activate the plugin through the **Plugins** menu in WordPress admin
 
 **⚡ Quick Start:**
@@ -196,7 +196,7 @@ Initial release of Content Freshness Tracker. This is a complete, production-rea
 
 **Getting Help:**
 
-* **WordPress.org Support Forum**: [Visit our support forum](https://wordpress.org/support/plugin/content-freshness-monitor/) for community support and discussions
+* **WordPress.org Support Forum**: [Visit our support forum](https://wordpress.org/support/plugin/content-freshness-tracker/) for community support and discussions
 * **Documentation**: Comprehensive documentation available in the plugin files
 * **Bug Reports**: Report issues through the WordPress.org support forum
 * **Feature Requests**: Suggest new features through the support forum

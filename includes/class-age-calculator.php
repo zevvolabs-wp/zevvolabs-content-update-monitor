@@ -2,7 +2,7 @@
 /**
  * Age Calculator Class
  *
- * @package ContentFreshnessMonitor
+ * @package ContentFreshnessTracker
  * @since 1.0.0
  */
 
@@ -48,7 +48,7 @@ class CFM_Age_Calculator {
         
         // Use WordPress date functions for better reliability
         $modified_timestamp = mysql2date('U', $post->post_modified_gmt, false);
-        $current_timestamp = current_time('timestamp', true); // GMT timestamp
+        $current_timestamp = time(); // Current GMT timestamp
         
         // Validate timestamps
         if (false === $modified_timestamp || false === $current_timestamp) {
@@ -89,23 +89,23 @@ class CFM_Age_Calculator {
      */
     public static function format_age_display($days) {
         if ($days === 0) {
-            return __('Today', 'content-freshness-monitor');
+            return __('Today', 'content-freshness-tracker');
         } elseif ($days === 1) {
-            return __('1 day ago', 'content-freshness-monitor');
+            return __('1 day ago', 'content-freshness-tracker');
         } elseif ($days < 30) {
             // translators: %d: Number of days.
-            $days_text = _n('%d day ago', '%d days ago', $days, 'content-freshness-monitor');
+            $days_text = _n('%d day ago', '%d days ago', $days, 'content-freshness-tracker');
             return sprintf($days_text, $days);
         } elseif ($days < 365) {
             $months = floor($days / 30);
             // translators: %d: Number of months.
-            $months_text = _n('%d month ago', '%d months ago', $months, 'content-freshness-monitor');
+            $months_text = _n('%d month ago', '%d months ago', $months, 'content-freshness-tracker');
             return sprintf($months_text, $months);
         } else {
             $years = round($days / 365, 1);
             $years_formatted = number_format_i18n($years, 1);
             // translators: %s: Number of years (formatted with decimals).
-            $years_text = __('%s years ago', 'content-freshness-monitor');
+            $years_text = __('%s years ago', 'content-freshness-tracker');
             return sprintf($years_text, $years_formatted);
         }
     }

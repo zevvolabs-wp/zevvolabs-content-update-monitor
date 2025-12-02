@@ -1,7 +1,7 @@
 <?php
 /**
  * Plugin Name:       Content Freshness Tracker
- * Plugin URI:        https://wordpress.org/plugins/content-freshness-monitor/
+ * Plugin URI:        https://wordpress.org/plugins/content-freshness-tracker/
  * Description:       Monitor content age and track outdated posts needing updates. Dashboard widget shows oldest content with color-coded indicators.
  * Version:           1.0.0
  * Requires at least: 5.8
@@ -10,10 +10,10 @@
  * Author URI:        https://profiles.wordpress.org/zevvolabs/
  * License:           GPL v2 or later
  * License URI:       https://www.gnu.org/licenses/gpl-2.0.html
- * Text Domain:       content-freshness-monitor
+ * Text Domain:       content-freshness-tracker
  * Donate link:       https://ko-fi.com/zevvolabs
  *
- * @package ContentFreshnessMonitor
+ * @package ContentFreshnessTracker
  */
 
 // Prevent direct file access
@@ -22,8 +22,7 @@ if (!defined('ABSPATH')) {
 }
 
 // Check WordPress version
-global $wp_version;
-if (version_compare($wp_version, '5.8', '<')) {
+if (version_compare(get_bloginfo('version'), '5.8', '<')) {
     add_action('admin_notices', 'cfm_wp_version_notice');
     return;
 }
@@ -36,7 +35,7 @@ if (version_compare($wp_version, '5.8', '<')) {
 function cfm_wp_version_notice() {
     ?>
     <div class="notice notice-error">
-        <p><?php esc_html_e('Content Freshness Tracker requires WordPress 5.8 or higher. Please update WordPress.', 'content-freshness-monitor'); ?></p>
+        <p><?php esc_html_e('Content Freshness Tracker requires WordPress 5.8 or higher. Please update WordPress.', 'content-freshness-tracker'); ?></p>
     </div>
     <?php
 }

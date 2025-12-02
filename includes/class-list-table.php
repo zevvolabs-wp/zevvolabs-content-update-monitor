@@ -2,7 +2,7 @@
 /**
  * List Table Class
  *
- * @package ContentFreshnessMonitor
+ * @package ContentFreshnessTracker
  */
 
 // Prevent direct file access
@@ -13,7 +13,7 @@ if (!defined('ABSPATH')) {
 /**
  * Handles list table column integration for posts and pages
  *
- * @package ContentFreshnessMonitor
+ * @package ContentFreshnessTracker
  * @since 1.0.0
  */
 class CFM_List_Table {
@@ -51,7 +51,7 @@ class CFM_List_Table {
         foreach ($columns as $key => $value) {
             $new_columns[$key] = $value;
             if ($key === 'date') {
-                $new_columns['content_age'] = __('Content Age', 'content-freshness-monitor');
+                $new_columns['content_age'] = __('Content Age', 'content-freshness-tracker');
             }
         }
         
@@ -95,19 +95,19 @@ class CFM_List_Table {
         
         // Get category label for ARIA
         $category_labels = array(
-            'fresh'      => __('Fresh content', 'content-freshness-monitor'),
-            'aging'      => __('Aging content', 'content-freshness-monitor'),
-            'stale'      => __('Stale content', 'content-freshness-monitor'),
-            'very-stale' => __('Very stale content', 'content-freshness-monitor'),
+            'fresh'      => __('Fresh content', 'content-freshness-tracker'),
+            'aging'      => __('Aging content', 'content-freshness-tracker'),
+            'stale'      => __('Stale content', 'content-freshness-tracker'),
+            'very-stale' => __('Very stale content', 'content-freshness-tracker'),
         );
         $category_label = isset($category_labels[$category]) ? $category_labels[$category] : '';
         
         // translators: %s: The date when the post was last modified.
-        $title_text = __('Last modified: %s', 'content-freshness-monitor');
+        $title_text = __('Last modified: %s', 'content-freshness-tracker');
         $title_text = sprintf($title_text, $modified_date);
         
         // translators: %1$s: Age category label, %2$s: Formatted age display.
-        $aria_label = sprintf(__('%1$s: %2$s', 'content-freshness-monitor'), $category_label, $display);
+        $aria_label = sprintf(__('%1$s: %2$s', 'content-freshness-tracker'), $category_label, $display);
         printf(
             '<span class="cfm-age-%s" title="%s" aria-label="%s">%s</span>',
             esc_attr($category),

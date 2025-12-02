@@ -5,7 +5,7 @@
  * This file is executed when the plugin is deleted via WordPress admin.
  * It cleans up all plugin data including post meta and cron jobs.
  *
- * @package ContentFreshnessMonitor
+ * @package ContentFreshnessTracker
  * @since 1.0.0
  */
 
