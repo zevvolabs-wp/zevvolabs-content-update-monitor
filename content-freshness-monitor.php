@@ -1,6 +1,6 @@
 <?php
 /**
- * Plugin Name:       Content Freshness Monitor
+ * Plugin Name:       Content Freshness Tracker
  * Plugin URI:        https://wordpress.org/plugins/content-freshness-monitor/
  * Description:       Monitor content age and track outdated posts needing updates. Dashboard widget shows oldest content with color-coded indicators.
  * Version:           1.0.0
@@ -36,7 +36,7 @@ if (version_compare($wp_version, '5.8', '<')) {
 function cfm_wp_version_notice() {
     ?>
     <div class="notice notice-error">
-        <p><?php esc_html_e('Content Freshness Monitor requires WordPress 5.8 or higher. Please update WordPress.', 'content-freshness-monitor'); ?></p>
+        <p><?php esc_html_e('Content Freshness Tracker requires WordPress 5.8 or higher. Please update WordPress.', 'content-freshness-monitor'); ?></p>
     </div>
     <?php
 }

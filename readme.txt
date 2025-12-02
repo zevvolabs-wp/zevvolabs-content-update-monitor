@@ -1,4 +1,4 @@
-=== Content Freshness Monitor ===
+=== Content Freshness Tracker ===
 Contributors: zevvolabs
 Tags: content, seo, monitoring, dashboard, analytics
 Requires at least: 5.8
@@ -13,7 +13,7 @@ Monitor content age and track outdated posts needing updates. Dashboard widget s
 
 == Description ==
 
-Content Freshness Monitor is a powerful WordPress plugin designed to help website owners, bloggers, and content marketers identify outdated content that may be hurting their SEO rankings and user engagement. This essential SEO tool provides instant visual indicators of content age through an intuitive dashboard widget and comprehensive list table columns.
+Content Freshness Tracker is a powerful WordPress plugin designed to help website owners, bloggers, and content marketers identify outdated content that may be hurting their SEO rankings and user engagement. This essential SEO tool provides instant visual indicators of content age through an intuitive dashboard widget and comprehensive list table columns.
 
 **🚀 Key Features:**
 
@@ -74,7 +74,7 @@ This plugin prioritizes your privacy and security. It processes only your existi
 
 1. Log in to your WordPress admin dashboard
 2. Navigate to **Plugins > Add New**
-3. Search for "Content Freshness Monitor"
+3. Search for "Content Freshness Tracker"
 4. Click **Install Now** and then **Activate**
 5. The dashboard widget will appear immediately in your admin sidebar
 
@@ -106,7 +106,7 @@ No configuration required - the plugin works instantly!
 
 = Does this plugin require any configuration? =
 
-No! Content Freshness Monitor works immediately after activation. The dashboard widget appears automatically, and the Content Age column is added to your posts and pages lists without any setup required.
+No! Content Freshness Tracker works immediately after activation. The dashboard widget appears automatically, and the Content Age column is added to your posts and pages lists without any setup required.
 
 = How does the plugin calculate content age? =
 
@@ -123,7 +123,7 @@ These categories are based on SEO best practices and search engine behavior patt
 
 = Does the plugin slow down my website? =
 
-Absolutely not! Content Freshness Monitor is designed for optimal performance:
+Absolutely not! Content Freshness Tracker is designed for optimal performance:
 * Uses WordPress cron for background processing
 * Implements intelligent caching to minimize database queries
 * Only loads on admin pages where needed
@@ -139,7 +139,7 @@ Version 1.0.0 focuses on Posts and Pages for maximum compatibility and performan
 
 = Is the plugin translation ready? =
 
-Yes! Content Freshness Monitor is fully translation ready with:
+Yes! Content Freshness Tracker is fully translation ready with:
 * Complete POT file included
 * All user-facing strings properly internationalized
 * Ready for translation into any language
@@ -147,7 +147,7 @@ Yes! Content Freshness Monitor is fully translation ready with:
 
 = How does this help with SEO? =
 
-Content Freshness Monitor helps improve SEO by:
+Content Freshness Tracker helps improve SEO by:
 * Identifying stale content that may be losing search rankings
 * Providing visual cues for content update priorities
 * Supporting content audit and optimization workflows
@@ -156,7 +156,7 @@ Content Freshness Monitor helps improve SEO by:
 
 = Does the plugin work with multisite installations? =
 
-Yes! Content Freshness Monitor is fully compatible with WordPress multisite installations and will work on individual sites within the network.
+Yes! Content Freshness Tracker is fully compatible with WordPress multisite installations and will work on individual sites within the network.
 
 = What happens when I uninstall the plugin? =
 
@@ -168,7 +168,7 @@ The plugin includes a complete uninstall script that:
 
 = Is there a pro version available? =
 
-Content Freshness Monitor is currently available as a free plugin. Premium features may be considered based on community feedback and demand.
+Content Freshness Tracker is currently available as a free plugin. Premium features may be considered based on community feedback and demand.
 
 == Changelog ==
 
@@ -190,7 +190,7 @@ Content Freshness Monitor is currently available as a free plugin. Premium featu
 == Upgrade Notice ==
 
 = 1.0.0 =
-Initial release of Content Freshness Monitor. This is a complete, production-ready plugin with no upgrade needed. Future versions will include additional features based on community feedback.
+Initial release of Content Freshness Tracker. This is a complete, production-ready plugin with no upgrade needed. Future versions will include additional features based on community feedback.
 
 == Support ==
 
@@ -225,7 +225,7 @@ If you find this plugin helpful, consider supporting its development:
 
 **Data Processing:**
 
-Content Freshness Monitor is designed with privacy and security as top priorities:
+Content Freshness Tracker is designed with privacy and security as top priorities:
 
 * **No Data Collection**: The plugin does not collect, store, or transmit any personal data
 * **Local Processing Only**: All age calculations are performed locally on your WordPress installation

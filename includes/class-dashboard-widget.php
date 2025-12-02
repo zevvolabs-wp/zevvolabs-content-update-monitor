@@ -36,7 +36,7 @@ class CFM_Dashboard_Widget {
         if (current_user_can('edit_posts') && current_user_can('read')) {
             wp_add_dashboard_widget(
                 'cfm_oldest_content',
-                __('Content Freshness Monitor', 'content-freshness-monitor'),
+                __('Content Freshness Tracker', 'content-freshness-monitor'),
                 array($this, 'render_widget'),
                 null,
                 null,

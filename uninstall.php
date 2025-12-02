@@ -1,6 +1,6 @@
 <?php
 /**
- * Uninstall script for Content Freshness Monitor
+ * Uninstall script for Content Freshness Tracker
  *
  * This file is executed when the plugin is deleted via WordPress admin.
  * It cleans up all plugin data including post meta and cron jobs.
