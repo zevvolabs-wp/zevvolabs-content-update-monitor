@@ -1,0 +1,268 @@
+Add View Count, Auto-Refresh, and SEO Health Features
+Overview
+Enhance Content Freshness Monitor with:
+
+View Count Tracking: Track post/page views using both frontend AJAX and server-side methods
+Auto-Refresh Dashboard: AJAX-powered auto-refresh for dashboard widget data without page reload
+Content Freshness Reminders: Notify when content should be reviewed/updated
+SEO Health Scoring: Combine age, views, and engagement to flag content needing updates
+Update Suggestions: Recommend updates based on age thresholds and performance
+Manual Date Updates: One-click option to update dates only when content is actually refreshed
+Implementation Details
+1. View Count Tracking System
+New File: includes/class-view-tracker.php
+
+Handle view count tracking via both methods:
+Server-side: Hook into template_redirect for published posts/pages
+Frontend AJAX: JavaScript handler for additional tracking accuracy
+Store counts in post meta _cfm_view_count
+Prevent duplicate counting (use cookies/sessions with 24-hour window)
+Batch update capability for performance
+Track view timestamps for engagement analysis
+Modifications:
+
+content-freshness-monitor.php
+
+Include new class-view-tracker.php
+Initialize CFM_View_Tracker class
+Add AJAX handlers for frontend view tracking (wp_ajax_cfm_track_view, wp_ajax_nopriv_cfm_track_view)
+includes/class-list-table.php
+
+Add "Views" column next to "Content Age" column
+Render view count with formatted numbers (e.g., "1,234 views")
+Make column sortable by view count
+Update enqueue_styles to include new JavaScript file
+includes/class-dashboard-widget.php
+
+Display view counts in post items
+Add view count to quick stats section
+Update render_post_item() to show view count alongside age
+uninstall.php
+
+Add cleanup for _cfm_view_count post meta
+2. Auto-Refresh Dashboard Widget
+New File: assets/js/admin-scripts.js
+
+AJAX function to refresh dashboard widget data
+Auto-refresh timer (configurable interval, default 5 minutes)
+Manual refresh button handler
+Loading state indicators
+Error handling and retry logic
+Respect user preference for auto-refresh
+Modifications:
+
+includes/class-dashboard-widget.php
+
+Add AJAX endpoint handler method ajax_refresh_widget()
+Add refresh button to widget header
+Separate data fetching method get_widget_data() for AJAX calls
+Return JSON data for AJAX requests
+Add nonce verification for security
+content-freshness-monitor.php
+
+Register AJAX actions for widget refresh (wp_ajax_cfm_refresh_widget)
+Enqueue JavaScript file on dashboard with localized data
+assets/css/admin-styles.css
+
+Styles for refresh button
+Loading spinner styles
+View count display styles
+Smooth transition animations
+3. Content Freshness Reminders & Notifications
+New File: includes/class-reminder-system.php
+
+Track which posts need review based on age thresholds
+Admin notice system for stale content
+Dashboard notifications for content needing updates
+Weekly summary of content requiring attention
+Configurable reminder thresholds
+Features:
+
+Show admin notices when content exceeds age thresholds
+Count-based reminders (e.g., "5 posts need updating")
+Link directly to posts needing updates
+Dismissible notices with user preference storage
+Modifications:
+
+includes/class-dashboard-widget.php
+
+Add reminder badges/counts in widget header
+Highlight posts that need urgent updates
+content-freshness-monitor.php
+
+Initialize CFM_Reminder_System class
+Hook into admin_notices for displaying reminders
+4. SEO Health Scoring System
+Modifications:
+
+includes/class-age-calculator.php
+
+Add method calculate_seo_health_score($post_id) combining:
+Content age (weighted 60%)
+View count (weighted 30%)
+Post status and type (weighted 10%)
+Add method get_update_priority($post_id) returning priority level:
+critical: Very stale (730+ days) with high views
+high: Stale (365-729 days) with medium/high views
+medium: Aging (180-364 days) with low views
+low: Fresh content or low-traffic posts
+Add method get_seo_health_category($score) returning category:
+excellent: Score 80-100
+good: Score 60-79
+fair: Score 40-59
+poor: Score 0-39
+Store SEO health score in post meta _cfm_seo_health_score
+Store update priority in post meta _cfm_update_priority
+Scoring Algorithm:
+
+Fresh content (0-180 days) + High views = Excellent (80-100)
+Fresh content + Low views = Good (60-79)
+Aging content (181-365 days) + High views = Fair (40-59) - needs update
+Stale content (366-730 days) + Any views = Poor (0-39) - urgent update
+Very stale (730+ days) + High views = Critical priority
+5. Update Suggestions & Recommendations
+New File: includes/class-update-suggestions.php
+
+Analyze content age, views, and SEO health
+Generate personalized update recommendations
+Show suggestions in dashboard widget and list table
+Provide actionable recommendations based on content type
+Features:
+
+Context-aware suggestions:
+"Update statistics and data"
+"Refresh images and media"
+"Add new sections or examples"
+"Review and update links"
+"Update outdated information"
+Priority-based recommendations
+Integration with dashboard widget and list table
+Modifications:
+
+includes/class-dashboard-widget.php
+
+Display "Needs Update" badges for high-priority content
+Show update suggestions tooltip for each stale post
+Add quick action buttons:
+"Review Content" → Opens post editor
+"View Suggestions" → Shows detailed recommendations modal
+Display SEO health score indicators with color coding
+includes/class-list-table.php
+
+Add "SEO Health" column showing health category with color indicators
+Add "Update Priority" column with color-coded badges
+Add bulk actions for reviewing suggested updates
+Tooltip with specific recommendations on hover
+Add row action "View Suggestions"
+New File: assets/js/suggestions-modal.js
+
+Modal popup for displaying detailed update suggestions
+Interactive suggestion checklist
+Mark suggestions as completed
+6. Manual Date Update Feature
+Important: This allows users to manually update post modification dates ONLY when they've actually refreshed the content.
+
+New Features:
+
+"Mark as Updated" button in post editor meta box
+"Mark as Updated" quick action in list table row actions
+Confirmation dialog to ensure content was actually updated
+Updates post_modified and post_modified_gmt dates when user confirms
+Logs update action for audit trail
+Resets age calculations automatically
+Modifications:
+
+includes/class-age-calculator.php
+
+Add method mark_content_updated($post_id, $user_id) 
+Updates post modification date using wp_update_post()
+Resets age calculations
+Logs update action in post meta _cfm_update_log
+Clears cached age data
+includes/class-list-table.php
+
+Add "Mark as Updated" quick action in row actions
+Add bulk action for marking multiple posts as updated
+Add AJAX handler for bulk update action
+New File: includes/class-post-meta-box.php
+
+Add meta box to post editor
+Display current content age and SEO health
+"Mark as Updated" button with confirmation
+Show last update log
+New File: assets/js/update-confirmation.js
+
+Confirmation dialog before updating date
+Warning message: "Only use this after you've actually updated the content"
+Checkbox confirmation required
+AJAX handler for updating date
+Modifications:
+
+content-freshness-monitor.php
+
+Initialize CFM_Post_Meta_Box class
+Register AJAX handlers for date updates
+Add meta box to post editor via add_meta_boxes hook
+7. Database & Performance
+Use post meta for view counts (WordPress native)
+Implement cookie-based duplicate prevention (24-hour window)
+Batch processing for view count updates
+Cache view counts similar to age data
+Store SEO health scores in post meta for performance
+Store update logs in post meta (limited to last 10 updates)
+Use transients for dashboard widget caching
+Optimize queries with proper indexing
+8. Files to Create/Modify
+New Files:
+
+includes/class-view-tracker.php - View tracking logic
+includes/class-reminder-system.php - Reminder and notification system
+includes/class-update-suggestions.php - Update recommendations engine
+includes/class-post-meta-box.php - Post editor meta box
+assets/js/admin-scripts.js - AJAX and auto-refresh JavaScript
+assets/js/suggestions-modal.js - Suggestions modal JavaScript
+assets/js/update-confirmation.js - Date update confirmation JavaScript
+Modified Files:
+
+content-freshness-monitor.php - Initialize all new classes, register AJAX handlers
+includes/class-list-table.php - Add Views, SEO Health, Update Priority columns
+includes/class-dashboard-widget.php - Display views, add AJAX endpoint, add suggestions
+includes/class-age-calculator.php - Add SEO health scoring and date update methods
+uninstall.php - Cleanup all new post meta keys
+assets/css/admin-styles.css - Styles for all new features
+8. Plugin Version & Documentation Updates
+Version Update:
+
+Update plugin version from 1.0.0 to 2.0.0 in content-freshness-monitor.php
+Update readme.txt stable tag to 2.0.0
+Description Updates:
+
+content-freshness-monitor.php
+
+Update plugin description to: "Monitor content age, track views, and get SEO health insights. Dashboard widget shows oldest content with view counts, SEO health scores, and update suggestions. Includes content freshness reminders and manual date update tools."
+Update version constant
+readme.txt
+
+Update short description (line 12) to include new features
+Add new features to "Key Features" section:
+View Count Tracking - Track post/page views with server-side and AJAX methods
+SEO Health Scoring - Combined age + views scoring system (Excellent/Good/Fair/Poor)
+Update Suggestions - Personalized recommendations for content updates
+Content Freshness Reminders - Admin notices for stale content
+Auto-Refresh Dashboard - AJAX-powered widget refresh without page reload
+Manual Date Update Tool - Update modification dates when content is refreshed
+Add "What's New in 2.0" section highlighting major enhancements
+Update changelog with version 2.0.0 entry
+Update upgrade notice for 2.0.0
+Add FAQ entries for new features
+Technical Considerations
+Privacy: Cookie-based tracking respects user privacy (no personal data)
+Performance: Batch updates, caching, and efficient queries
+WordPress Standards: Follow coding standards, security best practices
+Accessibility: Maintain WCAG AA compliance for new UI elements
+Backward Compatibility: Existing functionality remains unchanged
+SEO Best Practices: Do NOT automatically modify post dates - only provide manual tools with warnings
+Security: Nonce verification for all AJAX requests, capability checks for all actions
+User Experience: Clear warnings, confirmations, and helpful tooltips
+Branding: Maintain "Content Freshness Monitor" name, update to version 2.0.0 to signal major enhancement
+Branding: Maintain "Content Freshness Monitor" name for consistency, update to version 2.0.0 to signal major enhancement
