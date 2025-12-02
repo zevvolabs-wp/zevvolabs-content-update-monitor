@@ -11,7 +11,6 @@
  * License:           GPL v2 or later
  * License URI:       https://www.gnu.org/licenses/gpl-2.0.html
  * Text Domain:       content-freshness-monitor
- * Domain Path:       /languages
  * Donate link:       https://ko-fi.com/zevvolabs
  *
  * @package ContentFreshnessMonitor
@@ -110,19 +109,5 @@ register_deactivation_hook(__FILE__, 'cfm_deactivate');
  */
 function cfm_deactivate() {
     wp_clear_scheduled_hook('cfm_daily_age_update');
-}
-
-// Uninstall hook
-register_uninstall_hook(__FILE__, 'cfm_uninstall');
-
-/**
- * Uninstall callback - WordPress will call uninstall.php
- * This registration ensures proper cleanup
- *
- * @since 1.0.0
- */
-function cfm_uninstall() {
-    // The actual uninstall logic is in uninstall.php
-    // This hook ensures WordPress calls it properly
 }
 

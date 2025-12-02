@@ -170,13 +170,6 @@ The plugin includes a complete uninstall script that:
 
 Content Freshness Monitor is currently available as a free plugin. Premium features may be considered based on community feedback and demand.
 
-== Screenshots ==
-
-1. **Dashboard Widget Overview** - WordPress admin dashboard showing the Content Freshness Monitor widget with help text, color legend, quick stats, and list of oldest content with color-coded age indicators
-2. **Posts List with Age Column** - Posts management screen displaying the Content Age column with various age categories and color coding for easy content assessment
-3. **Pages List with Age Column** - Pages management screen showing the Content Age column integration with WordPress's native interface
-4. **Detailed Age Indicators** - Close-up view of different age categories with their respective colors and formatting, demonstrating the visual clarity of the system
-
 == Changelog ==
 
 = 1.0.0 =

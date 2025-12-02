@@ -13,7 +13,6 @@ if (!defined('ABSPATH')) {
 /**
  * Handles dashboard widget registration and rendering
  *
- * @package ContentFreshnessMonitor
  * @since 1.0.0
  */
 class CFM_Dashboard_Widget {

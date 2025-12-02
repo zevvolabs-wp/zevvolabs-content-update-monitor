@@ -1,168 +1,176 @@
-# Content Freshness Monitor
 # Copyright (C) 2025 zevvolabs
-# This file is distributed under the same license as the Content Freshness Monitor package.
-# zevvolabs, 2025.
-#
+# This file is distributed under the GPL v2 or later.
 msgid ""
 msgstr ""
 "Project-Id-Version: Content Freshness Monitor 1.0.0\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/content-freshness-monitor/\n"
-"POT-Creation-Date: 2025-01-03 12:00+0000\n"
-"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"X-Generator: Poedit 3.0\n"
+"POT-Creation-Date: 2025-12-02T11:01:02+00:00\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"X-Generator: WP-CLI 2.11.0\n"
+"X-Domain: content-freshness-monitor\n"
 
-#: includes/class-dashboard-widget.php:32
+#. Plugin Name of the plugin
+#: content-freshness-monitor.php
+#: includes/class-dashboard-widget.php:39
 msgid "Content Freshness Monitor"
 msgstr ""
 
-#: includes/class-dashboard-widget.php:53
-msgid "No posts found. Publish content to start monitoring."
+#. Plugin URI of the plugin
+#: content-freshness-monitor.php
+msgid "https://wordpress.org/plugins/content-freshness-monitor/"
 msgstr ""
 
-#: includes/class-dashboard-widget.php:54
-msgid "Create Your First Post"
+#. Description of the plugin
+#: content-freshness-monitor.php
+msgid "Monitor content age and track outdated posts needing updates. Dashboard widget shows oldest content with color-coded indicators."
 msgstr ""
 
-#: includes/class-dashboard-widget.php:132
-#: includes/class-dashboard-widget.php:138
-#: includes/class-list-table.php:92
-msgid "Last modified: %s"
+#. Author of the plugin
+#: content-freshness-monitor.php
+msgid "zevvolabs"
 msgstr ""
 
-#: includes/class-dashboard-widget.php:157
-msgid "What is this?"
+#. Author URI of the plugin
+#: content-freshness-monitor.php
+msgid "https://profiles.wordpress.org/zevvolabs/"
 msgstr ""
 
-#: includes/class-dashboard-widget.php:158
-msgid "This widget shows your oldest content that may need updating. Click any post to edit it."
+#: content-freshness-monitor.php:39
+msgid "Content Freshness Monitor requires WordPress 5.8 or higher. Please update WordPress."
 msgstr ""
 
-#: includes/class-dashboard-widget.php:162
-msgid "Fresh (0-6 months)"
-msgstr ""
-
-#: includes/class-dashboard-widget.php:163
-msgid "Aging (6-12 months)"
-msgstr ""
-
-#: includes/class-dashboard-widget.php:164
-msgid "Stale (1-2 years)"
-msgstr ""
-
-#: includes/class-dashboard-widget.php:165
-msgid "Very Stale (2+ years)"
-msgstr ""
-
-#: includes/class-dashboard-widget.php:194
-msgid "Posts Shown"
-msgstr ""
-
-#: includes/class-dashboard-widget.php:201
-msgid "Need Urgent Update"
-msgstr ""
-
-#: includes/class-dashboard-widget.php:209
-msgid "Aging Content"
-msgstr ""
-
-#: includes/class-dashboard-widget.php:221
-msgid "View All Posts"
-msgstr ""
-
-#: includes/class-dashboard-widget.php:222
-msgid "View All Pages"
-msgstr ""
-
-#: includes/class-list-table.php:48
-msgid "Content Age"
-msgstr ""
-
-#: includes/class-age-calculator.php:85
+#: includes/class-age-calculator.php:92
 msgid "Today"
 msgstr ""
 
-#: includes/class-age-calculator.php:87
+#: includes/class-age-calculator.php:94
 msgid "1 day ago"
 msgstr ""
 
-#: includes/class-age-calculator.php:90
+#. translators: %d: Number of days.
+#: includes/class-age-calculator.php:97
 msgid "%d day ago"
 msgid_plural "%d days ago"
 msgstr[0] ""
 msgstr[1] ""
 
-#: includes/class-age-calculator.php:96
+#. translators: %d: Number of months.
+#: includes/class-age-calculator.php:102
 msgid "%d month ago"
 msgid_plural "%d months ago"
 msgstr[0] ""
 msgstr[1] ""
 
-#: includes/class-age-calculator.php:102
+#. translators: %s: Number of years (formatted with decimals).
+#: includes/class-age-calculator.php:108
 msgid "%s years ago"
 msgstr ""
 
-#: content-freshness-monitor.php:38
-msgid "Content Freshness Monitor requires WordPress 5.8 or higher. Please update WordPress."
+#: includes/class-dashboard-widget.php:66
+msgid "No posts found. Publish content to start monitoring."
 msgstr ""
 
-#: includes/class-dashboard-widget.php:144
+#: includes/class-dashboard-widget.php:67
+msgid "Create Your First Post"
+msgstr ""
+
+#: includes/class-dashboard-widget.php:155
+#: includes/class-list-table.php:98
 msgid "Fresh content"
 msgstr ""
 
-#: includes/class-dashboard-widget.php:144
+#: includes/class-dashboard-widget.php:156
+#: includes/class-list-table.php:99
 msgid "Aging content"
 msgstr ""
 
-#: includes/class-dashboard-widget.php:144
+#: includes/class-dashboard-widget.php:157
+#: includes/class-list-table.php:100
 msgid "Stale content"
 msgstr ""
 
-#: includes/class-dashboard-widget.php:144
+#: includes/class-dashboard-widget.php:158
+#: includes/class-list-table.php:101
 msgid "Very stale content"
 msgstr ""
 
-#: includes/class-dashboard-widget.php:144
+#. translators: %s: The date when the post was last modified.
+#: includes/class-dashboard-widget.php:168
+#: includes/class-list-table.php:106
+msgid "Last modified: %s"
+msgstr ""
+
+#. translators: %1$s: Age category label, %2$s: Formatted age display.
+#: includes/class-dashboard-widget.php:187
+#: includes/class-list-table.php:110
 msgid "%1$s: %2$s"
 msgstr ""
 
-#: includes/class-dashboard-widget.php:186
+#: includes/class-dashboard-widget.php:205
+msgid "What is this?"
+msgstr ""
+
+#: includes/class-dashboard-widget.php:206
+msgid "This widget shows your oldest content that may need updating. Click any post to edit it."
+msgstr ""
+
+#: includes/class-dashboard-widget.php:210
 msgid "Fresh content indicator"
 msgstr ""
 
-#: includes/class-dashboard-widget.php:187
+#: includes/class-dashboard-widget.php:210
+msgid "Fresh (0-6 months)"
+msgstr ""
+
+#: includes/class-dashboard-widget.php:211
 msgid "Aging content indicator"
 msgstr ""
 
-#: includes/class-dashboard-widget.php:188
+#: includes/class-dashboard-widget.php:211
+msgid "Aging (6-12 months)"
+msgstr ""
+
+#: includes/class-dashboard-widget.php:212
 msgid "Stale content indicator"
 msgstr ""
 
-#: includes/class-dashboard-widget.php:189
+#: includes/class-dashboard-widget.php:212
+msgid "Stale (1-2 years)"
+msgstr ""
+
+#: includes/class-dashboard-widget.php:213
 msgid "Very stale content indicator"
 msgstr ""
 
-#: includes/class-list-table.php:95
-msgid "Fresh content"
+#: includes/class-dashboard-widget.php:213
+msgid "Very Stale (2+ years)"
 msgstr ""
 
-#: includes/class-list-table.php:95
-msgid "Aging content"
+#: includes/class-dashboard-widget.php:243
+msgid "Posts Shown"
 msgstr ""
 
-#: includes/class-list-table.php:95
-msgid "Stale content"
+#: includes/class-dashboard-widget.php:250
+msgid "Need Urgent Update"
 msgstr ""
 
-#: includes/class-list-table.php:95
-msgid "Very stale content"
+#: includes/class-dashboard-widget.php:258
+msgid "Aging Content"
 msgstr ""
 
-#: includes/class-list-table.php:101
-msgid "%1$s: %2$s"
+#: includes/class-dashboard-widget.php:272
+msgid "View All Posts"
 msgstr ""
 
+#: includes/class-dashboard-widget.php:273
+msgid "View All Pages"
+msgstr ""
+
+#: includes/class-list-table.php:54
+msgid "Content Age"
+msgstr ""

@@ -6,6 +6,7 @@
  * It cleans up all plugin data including post meta and cron jobs.
  *
  * @package ContentFreshnessMonitor
+ * @since 1.0.0
  */
 
 // If uninstall not called from WordPress, exit
