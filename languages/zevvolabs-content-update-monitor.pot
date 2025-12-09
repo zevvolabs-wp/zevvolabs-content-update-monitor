@@ -2,8 +2,8 @@
 # This file is distributed under the GPL v2 or later.
 msgid ""
 msgstr ""
-"Project-Id-Version: Content Freshness Tracker 1.0.0\n"
-"Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/content-freshness-tracker/\n"
+"Project-Id-Version: Zevvolabs Content Update Monitor 1.0.0\n"
+"Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/zevvolabs-content-update-monitor/\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
@@ -12,36 +12,36 @@ msgstr ""
 "POT-Creation-Date: 2025-12-02T11:01:02+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.11.0\n"
-"X-Domain: content-freshness-tracker\n"
+"X-Domain: zevvolabs-content-update-monitor\n"
 
 #. Plugin Name of the plugin
-#: content-freshness-tracker.php
+#: zevvolabs-content-update-monitor.php
 #: includes/class-dashboard-widget.php:39
-msgid "Content Freshness Tracker"
+msgid "Zevvolabs Content Update Monitor"
 msgstr ""
 
 #. Plugin URI of the plugin
-#: content-freshness-tracker.php
-msgid "https://wordpress.org/plugins/content-freshness-tracker/"
+#: zevvolabs-content-update-monitor.php
+msgid "https://wordpress.org/plugins/zevvolabs-content-update-monitor/"
 msgstr ""
 
 #. Description of the plugin
-#: content-freshness-tracker.php
+#: zevvolabs-content-update-monitor.php
 msgid "Monitor content age and track outdated posts needing updates. Dashboard widget shows oldest content with color-coded indicators."
 msgstr ""
 
 #. Author of the plugin
-#: content-freshness-tracker.php
+#: zevvolabs-content-update-monitor.php
 msgid "zevvolabs"
 msgstr ""
 
 #. Author URI of the plugin
-#: content-freshness-tracker.php
+#: zevvolabs-content-update-monitor.php
 msgid "https://profiles.wordpress.org/zevvolabs/"
 msgstr ""
 
-#: content-freshness-tracker.php:39
-msgid "Content Freshness Tracker requires WordPress 5.8 or higher. Please update WordPress."
+#: zevvolabs-content-update-monitor.php:39
+msgid "Zevvolabs Content Update Monitor requires WordPress 5.8 or higher. Please update WordPress."
 msgstr ""
 
 #: includes/class-age-calculator.php:92

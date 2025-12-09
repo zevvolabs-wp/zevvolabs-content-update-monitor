@@ -1,4 +1,4 @@
-=== Content Freshness Tracker ===
+=== Zevvolabs Content Update Monitor ===
 Contributors: zevvolabs
 Tags: content, seo, monitoring, dashboard, analytics
 Requires at least: 5.8
@@ -13,7 +13,7 @@ Monitor content age and track outdated posts needing updates. Dashboard widget s
 
 == Description ==
 
-Content Freshness Tracker is a powerful WordPress plugin designed to help website owners, bloggers, and content marketers identify outdated content that may be hurting their SEO rankings and user engagement. This essential SEO tool provides instant visual indicators of content age through an intuitive dashboard widget and comprehensive list table columns.
+Zevvolabs Content Update Monitor is a powerful WordPress plugin designed to help website owners, bloggers, and content marketers identify outdated content that may be hurting their SEO rankings and user engagement. This essential SEO tool provides instant visual indicators of content age through an intuitive dashboard widget and comprehensive list table columns.
 
 **🚀 Key Features:**
 
@@ -74,7 +74,7 @@ This plugin prioritizes your privacy and security. It processes only your existi
 
 1. Log in to your WordPress admin dashboard
 2. Navigate to **Plugins > Add New**
-3. Search for "Content Freshness Tracker"
+3. Search for "Zevvolabs Content Update Monitor"
 4. Click **Install Now** and then **Activate**
 5. The dashboard widget will appear immediately in your admin sidebar
 
@@ -89,7 +89,7 @@ This plugin prioritizes your privacy and security. It processes only your existi
 **Method 3: FTP Upload**
 
 1. Extract the ZIP file to your computer
-2. Upload the `content-freshness-tracker` folder to `/wp-content/plugins/`
+2. Upload the `zevvolabs-content-update-monitor` folder to `/wp-content/plugins/`
 3. Activate the plugin through the **Plugins** menu in WordPress admin
 
 **⚡ Quick Start:**
@@ -106,7 +106,7 @@ No configuration required - the plugin works instantly!
 
 = Does this plugin require any configuration? =
 
-No! Content Freshness Tracker works immediately after activation. The dashboard widget appears automatically, and the Content Age column is added to your posts and pages lists without any setup required.
+No! Zevvolabs Content Update Monitor works immediately after activation. The dashboard widget appears automatically, and the Content Age column is added to your posts and pages lists without any setup required.
 
 = How does the plugin calculate content age? =
 
@@ -123,7 +123,7 @@ These categories are based on SEO best practices and search engine behavior patt
 
 = Does the plugin slow down my website? =
 
-Absolutely not! Content Freshness Tracker is designed for optimal performance:
+Absolutely not! Zevvolabs Content Update Monitor is designed for optimal performance:
 * Uses WordPress cron for background processing
 * Implements intelligent caching to minimize database queries
 * Only loads on admin pages where needed
@@ -139,7 +139,7 @@ Version 1.0.0 focuses on Posts and Pages for maximum compatibility and performan
 
 = Is the plugin translation ready? =
 
-Yes! Content Freshness Tracker is fully translation ready with:
+Yes! Zevvolabs Content Update Monitor is fully translation ready with:
 * Complete POT file included
 * All user-facing strings properly internationalized
 * Ready for translation into any language
@@ -147,7 +147,7 @@ Yes! Content Freshness Tracker is fully translation ready with:
 
 = How does this help with SEO? =
 
-Content Freshness Tracker helps improve SEO by:
+Zevvolabs Content Update Monitor helps improve SEO by:
 * Identifying stale content that may be losing search rankings
 * Providing visual cues for content update priorities
 * Supporting content audit and optimization workflows
@@ -156,7 +156,7 @@ Content Freshness Tracker helps improve SEO by:
 
 = Does the plugin work with multisite installations? =
 
-Yes! Content Freshness Tracker is fully compatible with WordPress multisite installations and will work on individual sites within the network.
+Yes! Zevvolabs Content Update Monitor is fully compatible with WordPress multisite installations and will work on individual sites within the network.
 
 = What happens when I uninstall the plugin? =
 
@@ -168,12 +168,12 @@ The plugin includes a complete uninstall script that:
 
 = Is there a pro version available? =
 
-Content Freshness Tracker is currently available as a free plugin. Premium features may be considered based on community feedback and demand.
+Zevvolabs Content Update Monitor is currently available as a free plugin. Premium features may be considered based on community feedback and demand.
 
 == Changelog ==
 
 = 1.0.0 =
-* **Initial Release** - Complete content freshness monitoring solution
+* **Initial Release** - Complete content update monitoring solution
 * **Dashboard Widget** - Shows 25 oldest posts/pages with comprehensive user guidance
 * **Content Age Columns** - Integrated into Posts and Pages list tables with sortable functionality
 * **Color-Coded System** - Green (fresh), Yellow (aging), Orange (stale), Red (very stale) indicators
@@ -190,13 +190,13 @@ Content Freshness Tracker is currently available as a free plugin. Premium featu
 == Upgrade Notice ==
 
 = 1.0.0 =
-Initial release of Content Freshness Tracker. This is a complete, production-ready plugin with no upgrade needed. Future versions will include additional features based on community feedback.
+Initial release of Zevvolabs Content Update Monitor. This is a complete, production-ready plugin with no upgrade needed. Future versions will include additional features based on community feedback.
 
 == Support ==
 
 **Getting Help:**
 
-* **WordPress.org Support Forum**: [Visit our support forum](https://wordpress.org/support/plugin/content-freshness-tracker/) for community support and discussions
+* **WordPress.org Support Forum**: [Visit our support forum](https://wordpress.org/support/plugin/zevvolabs-content-update-monitor/) for community support and discussions
 * **Documentation**: Comprehensive documentation available in the plugin files
 * **Bug Reports**: Report issues through the WordPress.org support forum
 * **Feature Requests**: Suggest new features through the support forum
@@ -225,7 +225,7 @@ If you find this plugin helpful, consider supporting its development:
 
 **Data Processing:**
 
-Content Freshness Tracker is designed with privacy and security as top priorities:
+Zevvolabs Content Update Monitor is designed with privacy and security as top priorities:
 
 * **No Data Collection**: The plugin does not collect, store, or transmit any personal data
 * **Local Processing Only**: All age calculations are performed locally on your WordPress installation

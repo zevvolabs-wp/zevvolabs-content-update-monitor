@@ -2,7 +2,7 @@
 /**
  * List Table Class
  *
- * @package ContentFreshnessTracker
+ * @package ZevvolabsContentUpdateMonitor
  */
 
 // Prevent direct file access
@@ -13,10 +13,10 @@ if (!defined('ABSPATH')) {
 /**
  * Handles list table column integration for posts and pages
  *
- * @package ContentFreshnessTracker
+ * @package ZevvolabsContentUpdateMonitor
  * @since 1.0.0
  */
-class CFM_List_Table {
+class ZCUM_List_Table {
 
     /**
      * Constructor
@@ -51,7 +51,7 @@ class CFM_List_Table {
         foreach ($columns as $key => $value) {
             $new_columns[$key] = $value;
             if ($key === 'date') {
-                $new_columns['content_age'] = __('Content Age', 'content-freshness-tracker');
+                $new_columns['content_age'] = __('Content Age', 'zevvolabs-content-update-monitor');
             }
         }
         
@@ -72,44 +72,44 @@ class CFM_List_Table {
         
         $post = get_post($post_id);
         if (!$post || $post->post_status !== 'publish') {
-            echo '<span class="cfm-age-draft">—</span>';
+            echo '<span class="zcum-age-draft">—</span>';
             return;
         }
         
         // Try to get cached age data first
-        $age_days = get_post_meta($post_id, '_cfm_age_days', true);
-        $category = get_post_meta($post_id, '_cfm_age_category', true);
+        $age_days = get_post_meta($post_id, '_zcum_age_days', true);
+        $category = get_post_meta($post_id, '_zcum_age_category', true);
         
         // If no cached data, calculate on the fly
         if ($age_days === '' || $category === '') {
-            $age_days = CFM_Age_Calculator::calculate_age($post_id);
-            $category = CFM_Age_Calculator::get_age_category($age_days);
+            $age_days = ZCUM_Age_Calculator::calculate_age($post_id);
+            $category = ZCUM_Age_Calculator::get_age_category($age_days);
             
             // Cache for future use
-            update_post_meta($post_id, '_cfm_age_days', $age_days);
-            update_post_meta($post_id, '_cfm_age_category', $category);
+            update_post_meta($post_id, '_zcum_age_days', $age_days);
+            update_post_meta($post_id, '_zcum_age_category', $category);
         }
         
-        $display = CFM_Age_Calculator::format_age_display($age_days);
+        $display = ZCUM_Age_Calculator::format_age_display($age_days);
         $modified_date = get_the_modified_date('', $post_id);
         
         // Get category label for ARIA
         $category_labels = array(
-            'fresh'      => __('Fresh content', 'content-freshness-tracker'),
-            'aging'      => __('Aging content', 'content-freshness-tracker'),
-            'stale'      => __('Stale content', 'content-freshness-tracker'),
-            'very-stale' => __('Very stale content', 'content-freshness-tracker'),
+            'fresh'      => __('Fresh content', 'zevvolabs-content-update-monitor'),
+            'aging'      => __('Aging content', 'zevvolabs-content-update-monitor'),
+            'stale'      => __('Stale content', 'zevvolabs-content-update-monitor'),
+            'very-stale' => __('Very stale content', 'zevvolabs-content-update-monitor'),
         );
         $category_label = isset($category_labels[$category]) ? $category_labels[$category] : '';
         
         // translators: %s: The date when the post was last modified.
-        $title_text = __('Last modified: %s', 'content-freshness-tracker');
+        $title_text = __('Last modified: %s', 'zevvolabs-content-update-monitor');
         $title_text = sprintf($title_text, $modified_date);
         
         // translators: %1$s: Age category label, %2$s: Formatted age display.
-        $aria_label = sprintf(__('%1$s: %2$s', 'content-freshness-tracker'), $category_label, $display);
+        $aria_label = sprintf(__('%1$s: %2$s', 'zevvolabs-content-update-monitor'), $category_label, $display);
         printf(
-            '<span class="cfm-age-%s" title="%s" aria-label="%s">%s</span>',
+            '<span class="zcum-age-%s" title="%s" aria-label="%s">%s</span>',
             esc_attr($category),
             esc_attr($title_text),
             esc_attr($aria_label),
@@ -139,10 +139,10 @@ class CFM_List_Table {
         // Only on dashboard and list table pages
         if ($hook === 'index.php' || $hook === 'edit.php') {
             wp_enqueue_style(
-                'cfm-admin-styles',
-                CFM_PLUGIN_URL . 'assets/css/admin-styles.css',
+                'zcum-admin-styles',
+                ZCUM_PLUGIN_URL . 'assets/css/admin-styles.css',
                 array(),
-                CFM_VERSION
+                ZCUM_VERSION
             );
         }
     }

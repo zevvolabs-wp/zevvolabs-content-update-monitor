@@ -2,7 +2,7 @@
 /**
  * Age Calculator Class
  *
- * @package ContentFreshnessTracker
+ * @package ZevvolabsContentUpdateMonitor
  * @since 1.0.0
  */
 
@@ -14,7 +14,7 @@ if (!defined('ABSPATH')) {
 /**
  * Handles age calculation, categorization, and formatting for posts
  */
-class CFM_Age_Calculator {
+class ZCUM_Age_Calculator {
 
     /**
      * Constructor
@@ -22,7 +22,7 @@ class CFM_Age_Calculator {
      * @since 1.0.0
      */
     public function __construct() {
-        add_action('cfm_daily_age_update', array($this, 'update_all_ages'));
+        add_action('zcum_daily_age_update', array($this, 'update_all_ages'));
         add_action('save_post', array($this, 'update_single_post'));
         add_action('delete_post', array($this, 'clear_cache'));
     }
@@ -69,11 +69,11 @@ class CFM_Age_Calculator {
      * @return string Category identifier
      */
     public static function get_age_category($days) {
-        if ($days <= CFM_THRESHOLD_FRESH) {
+        if ($days <= ZCUM_THRESHOLD_FRESH) {
             return 'fresh';
-        } elseif ($days <= CFM_THRESHOLD_AGING) {
+        } elseif ($days <= ZCUM_THRESHOLD_AGING) {
             return 'aging';
-        } elseif ($days <= CFM_THRESHOLD_STALE) {
+        } elseif ($days <= ZCUM_THRESHOLD_STALE) {
             return 'stale';
         } else {
             return 'very-stale';
@@ -89,23 +89,23 @@ class CFM_Age_Calculator {
      */
     public static function format_age_display($days) {
         if ($days === 0) {
-            return __('Today', 'content-freshness-tracker');
+            return __('Today', 'zevvolabs-content-update-monitor');
         } elseif ($days === 1) {
-            return __('1 day ago', 'content-freshness-tracker');
+            return __('1 day ago', 'zevvolabs-content-update-monitor');
         } elseif ($days < 30) {
             // translators: %d: Number of days.
-            $days_text = _n('%d day ago', '%d days ago', $days, 'content-freshness-tracker');
+            $days_text = _n('%d day ago', '%d days ago', $days, 'zevvolabs-content-update-monitor');
             return sprintf($days_text, $days);
         } elseif ($days < 365) {
             $months = floor($days / 30);
             // translators: %d: Number of months.
-            $months_text = _n('%d month ago', '%d months ago', $months, 'content-freshness-tracker');
+            $months_text = _n('%d month ago', '%d months ago', $months, 'zevvolabs-content-update-monitor');
             return sprintf($months_text, $months);
         } else {
             $years = round($days / 365, 1);
             $years_formatted = number_format_i18n($years, 1);
             // translators: %s: Number of years (formatted with decimals).
-            $years_text = __('%s years ago', 'content-freshness-tracker');
+            $years_text = __('%s years ago', 'zevvolabs-content-update-monitor');
             return sprintf($years_text, $years_formatted);
         }
     }
@@ -172,8 +172,8 @@ class CFM_Age_Calculator {
                     $age_days = self::calculate_age($post_id);
                     $category = self::get_age_category($age_days);
                     
-                    $meta_result1 = update_post_meta($post_id, '_cfm_age_days', $age_days);
-                    $meta_result2 = update_post_meta($post_id, '_cfm_age_category', $category);
+                    $meta_result1 = update_post_meta($post_id, '_zcum_age_days', $age_days);
+                    $meta_result2 = update_post_meta($post_id, '_zcum_age_category', $category);
                     
                     if ($meta_result1 !== false && $meta_result2 !== false) {
                         $processed_count++;
@@ -209,7 +209,7 @@ class CFM_Age_Calculator {
         }
         
         // Clear dashboard cache to reflect updates
-        delete_transient('cfm_dashboard_widget_data');
+        delete_transient('zcum_dashboard_widget_data');
     }
 
     /**
@@ -237,11 +237,11 @@ class CFM_Age_Calculator {
             $age_days = self::calculate_age($post_id);
             $category = self::get_age_category($age_days);
             
-            update_post_meta($post_id, '_cfm_age_days', $age_days);
-            update_post_meta($post_id, '_cfm_age_category', $category);
+            update_post_meta($post_id, '_zcum_age_days', $age_days);
+            update_post_meta($post_id, '_zcum_age_category', $category);
             
             // Clear dashboard cache
-            delete_transient('cfm_dashboard_widget_data');
+            delete_transient('zcum_dashboard_widget_data');
         } catch (Exception $e) {
             if (defined('WP_DEBUG') && WP_DEBUG) {
                 // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log
@@ -266,6 +266,6 @@ class CFM_Age_Calculator {
             return;
         }
         
-        delete_transient('cfm_dashboard_widget_data');
+        delete_transient('zcum_dashboard_widget_data');
     }
 }

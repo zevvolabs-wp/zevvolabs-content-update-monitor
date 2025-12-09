@@ -2,7 +2,7 @@
 /**
  * Dashboard Widget Class
  *
- * @package ContentFreshnessTracker
+ * @package ZevvolabsContentUpdateMonitor
  * @since 1.0.0
  */
 
@@ -16,7 +16,7 @@ if (!defined('ABSPATH')) {
  *
  * @since 1.0.0
  */
-class CFM_Dashboard_Widget {
+class ZCUM_Dashboard_Widget {
 
     /**
      * Constructor
@@ -36,8 +36,8 @@ class CFM_Dashboard_Widget {
         // Check if user can edit posts and access dashboard
         if (current_user_can('edit_posts') && current_user_can('read')) {
             wp_add_dashboard_widget(
-                'cfm_oldest_content',
-                __('Content Freshness Tracker', 'content-freshness-tracker'),
+                'zcum_oldest_content',
+                __('Zevvolabs Content Update Monitor', 'zevvolabs-content-update-monitor'),
                 array($this, 'render_widget'),
                 null,
                 null,
@@ -63,9 +63,9 @@ class CFM_Dashboard_Widget {
         $this->render_help_section();
         
         if (empty($posts)) {
-            echo '<div class="cfm-empty-state">';
-            echo '<p>' . esc_html__('No posts found. Publish content to start monitoring.', 'content-freshness-tracker') . '</p>';
-            echo '<p><a href="' . esc_url(admin_url('post-new.php')) . '" class="button button-primary">' . esc_html__('Create Your First Post', 'content-freshness-tracker') . '</a></p>';
+            echo '<div class="zcum-empty-state">';
+            echo '<p>' . esc_html__('No posts found. Publish content to start monitoring.', 'zevvolabs-content-update-monitor') . '</p>';
+            echo '<p><a href="' . esc_url(admin_url('post-new.php')) . '" class="button button-primary">' . esc_html__('Create Your First Post', 'zevvolabs-content-update-monitor') . '</a></p>';
             echo '</div>';
             return;
         }
@@ -73,7 +73,7 @@ class CFM_Dashboard_Widget {
         // Show quick stats
         $this->render_quick_stats($posts);
         
-        echo '<ul class="cfm-post-list">';
+        echo '<ul class="zcum-post-list">';
         
         foreach ($posts as $post) {
             $this->render_post_item($post);
@@ -92,7 +92,7 @@ class CFM_Dashboard_Widget {
      * @return array Array of post objects
      */
     private function get_oldest_posts() {
-        $cache_key = 'cfm_dashboard_widget_data';
+        $cache_key = 'zcum_dashboard_widget_data';
         $post_ids = get_transient($cache_key);
         
         if (false === $post_ids) {
@@ -138,9 +138,9 @@ class CFM_Dashboard_Widget {
      * @param WP_Post $post Post object
      */
     private function render_post_item($post) {
-        $age_days = CFM_Age_Calculator::calculate_age($post->ID);
-        $category = CFM_Age_Calculator::get_age_category($age_days);
-        $display = CFM_Age_Calculator::format_age_display($age_days);
+        $age_days = ZCUM_Age_Calculator::calculate_age($post->ID);
+        $category = ZCUM_Age_Calculator::get_age_category($age_days);
+        $display = ZCUM_Age_Calculator::format_age_display($age_days);
         
         // Truncate title if too long
         $title = $post->post_title;
@@ -153,20 +153,20 @@ class CFM_Dashboard_Widget {
         
         // Get category label for ARIA
         $category_labels = array(
-            'fresh'      => __('Fresh content', 'content-freshness-tracker'),
-            'aging'      => __('Aging content', 'content-freshness-tracker'),
-            'stale'      => __('Stale content', 'content-freshness-tracker'),
-            'very-stale' => __('Very stale content', 'content-freshness-tracker'),
+            'fresh'      => __('Fresh content', 'zevvolabs-content-update-monitor'),
+            'aging'      => __('Aging content', 'zevvolabs-content-update-monitor'),
+            'stale'      => __('Stale content', 'zevvolabs-content-update-monitor'),
+            'very-stale' => __('Very stale content', 'zevvolabs-content-update-monitor'),
         );
         $category_label = isset($category_labels[$category]) ? $category_labels[$category] : '';
         
         printf(
-            '<li class="cfm-age-%s">',
+            '<li class="zcum-age-%s">',
             esc_attr($category)
         );
         
         // translators: %s: The date when the post was last modified.
-        $title_text = __('Last modified: %s', 'content-freshness-tracker');
+        $title_text = __('Last modified: %s', 'zevvolabs-content-update-monitor');
         $title_text = sprintf($title_text, $modified_date);
         
         if ($edit_link) {
@@ -185,9 +185,9 @@ class CFM_Dashboard_Widget {
         }
         
         // translators: %1$s: Age category label, %2$s: Formatted age display.
-        $aria_label = sprintf(__('%1$s: %2$s', 'content-freshness-tracker'), $category_label, $display);
+        $aria_label = sprintf(__('%1$s: %2$s', 'zevvolabs-content-update-monitor'), $category_label, $display);
         printf(
-            ' <span class="cfm-age-text" aria-label="%s">(%s)</span>',
+            ' <span class="zcum-age-text" aria-label="%s">(%s)</span>',
             esc_attr($aria_label),
             esc_html($display)
         );
@@ -201,17 +201,17 @@ class CFM_Dashboard_Widget {
      * @since 1.0.0
      */
     private function render_help_section() {
-        echo '<div class="cfm-help-section">';
-        echo '<p class="cfm-help-text">';
-        echo '<strong>' . esc_html__('What is this?', 'content-freshness-tracker') . '</strong><br>';
-        echo esc_html__('This widget shows your oldest content that may need updating. Click any post to edit it.', 'content-freshness-tracker');
+        echo '<div class="zcum-help-section">';
+        echo '<p class="zcum-help-text">';
+        echo '<strong>' . esc_html__('What is this?', 'zevvolabs-content-update-monitor') . '</strong><br>';
+        echo esc_html__('This widget shows your oldest content that may need updating. Click any post to edit it.', 'zevvolabs-content-update-monitor');
         echo '</p>';
         
-        echo '<div class="cfm-legend">';
-        echo '<span class="cfm-legend-item"><span class="cfm-age-fresh" aria-label="' . esc_attr__('Fresh content indicator', 'content-freshness-tracker') . '">●</span> ' . esc_html__('Fresh (0-6 months)', 'content-freshness-tracker') . '</span> ';
-        echo '<span class="cfm-legend-item"><span class="cfm-age-aging" aria-label="' . esc_attr__('Aging content indicator', 'content-freshness-tracker') . '">●</span> ' . esc_html__('Aging (6-12 months)', 'content-freshness-tracker') . '</span><br>';
-        echo '<span class="cfm-legend-item"><span class="cfm-age-stale" aria-label="' . esc_attr__('Stale content indicator', 'content-freshness-tracker') . '">●</span> ' . esc_html__('Stale (1-2 years)', 'content-freshness-tracker') . '</span> ';
-        echo '<span class="cfm-legend-item"><span class="cfm-age-very-stale" aria-label="' . esc_attr__('Very stale content indicator', 'content-freshness-tracker') . '">●</span> ' . esc_html__('Very Stale (2+ years)', 'content-freshness-tracker') . '</span>';
+        echo '<div class="zcum-legend">';
+        echo '<span class="zcum-legend-item"><span class="zcum-age-fresh" aria-label="' . esc_attr__('Fresh content indicator', 'zevvolabs-content-update-monitor') . '">●</span> ' . esc_html__('Fresh (0-6 months)', 'zevvolabs-content-update-monitor') . '</span> ';
+        echo '<span class="zcum-legend-item"><span class="zcum-age-aging" aria-label="' . esc_attr__('Aging content indicator', 'zevvolabs-content-update-monitor') . '">●</span> ' . esc_html__('Aging (6-12 months)', 'zevvolabs-content-update-monitor') . '</span><br>';
+        echo '<span class="zcum-legend-item"><span class="zcum-age-stale" aria-label="' . esc_attr__('Stale content indicator', 'zevvolabs-content-update-monitor') . '">●</span> ' . esc_html__('Stale (1-2 years)', 'zevvolabs-content-update-monitor') . '</span> ';
+        echo '<span class="zcum-legend-item"><span class="zcum-age-very-stale" aria-label="' . esc_attr__('Very stale content indicator', 'zevvolabs-content-update-monitor') . '">●</span> ' . esc_html__('Very Stale (2+ years)', 'zevvolabs-content-update-monitor') . '</span>';
         echo '</div>';
         echo '</div>';
     }
@@ -231,32 +231,32 @@ class CFM_Dashboard_Widget {
         );
         
         foreach ($posts as $post) {
-            $age_days = CFM_Age_Calculator::calculate_age($post->ID);
-            $category = CFM_Age_Calculator::get_age_category($age_days);
+            $age_days = ZCUM_Age_Calculator::calculate_age($post->ID);
+            $category = ZCUM_Age_Calculator::get_age_category($age_days);
             $stats[$category]++;
         }
         
-        echo '<div class="cfm-stats">';
+        echo '<div class="zcum-stats">';
         
         // Show total posts displayed
-        echo '<div class="cfm-stats-item">';
-        echo '<span class="cfm-stats-number">' . absint(count($posts)) . '</span>';
-        echo '<span class="cfm-stats-label">' . esc_html__('Posts Shown', 'content-freshness-tracker') . '</span>';
+        echo '<div class="zcum-stats-item">';
+        echo '<span class="zcum-stats-number">' . absint(count($posts)) . '</span>';
+        echo '<span class="zcum-stats-label">' . esc_html__('Posts Shown', 'zevvolabs-content-update-monitor') . '</span>';
         echo '</div>';
         
         // Show urgent updates needed (very stale)
         if ($stats['very-stale'] > 0) {
-            echo '<div class="cfm-stats-item cfm-stats-warning">';
-            echo '<span class="cfm-stats-number">' . absint($stats['very-stale']) . '</span>';
-            echo '<span class="cfm-stats-label">' . esc_html__('Need Urgent Update', 'content-freshness-tracker') . '</span>';
+            echo '<div class="zcum-stats-item zcum-stats-warning">';
+            echo '<span class="zcum-stats-number">' . absint($stats['very-stale']) . '</span>';
+            echo '<span class="zcum-stats-label">' . esc_html__('Need Urgent Update', 'zevvolabs-content-update-monitor') . '</span>';
             echo '</div>';
         }
         
         // Show aging content
         if ($stats['aging'] > 0) {
-            echo '<div class="cfm-stats-item cfm-stats-info">';
-            echo '<span class="cfm-stats-number">' . absint($stats['aging']) . '</span>';
-            echo '<span class="cfm-stats-label">' . esc_html__('Aging Content', 'content-freshness-tracker') . '</span>';
+            echo '<div class="zcum-stats-item zcum-stats-info">';
+            echo '<span class="zcum-stats-number">' . absint($stats['aging']) . '</span>';
+            echo '<span class="zcum-stats-label">' . esc_html__('Aging Content', 'zevvolabs-content-update-monitor') . '</span>';
             echo '</div>';
         }
         
@@ -269,9 +269,9 @@ class CFM_Dashboard_Widget {
      * @since 1.0.0
      */
     private function render_action_buttons() {
-        echo '<div class="cfm-action-buttons">';
-        echo '<a href="' . esc_url(admin_url('edit.php')) . '" class="button button-secondary">' . esc_html__('View All Posts', 'content-freshness-tracker') . '</a> ';
-        echo '<a href="' . esc_url(admin_url('edit.php?post_type=page')) . '" class="button button-secondary">' . esc_html__('View All Pages', 'content-freshness-tracker') . '</a>';
+        echo '<div class="zcum-action-buttons">';
+        echo '<a href="' . esc_url(admin_url('edit.php')) . '" class="button button-secondary">' . esc_html__('View All Posts', 'zevvolabs-content-update-monitor') . '</a> ';
+        echo '<a href="' . esc_url(admin_url('edit.php?post_type=page')) . '" class="button button-secondary">' . esc_html__('View All Pages', 'zevvolabs-content-update-monitor') . '</a>';
         echo '</div>';
     }
 }
