@@ -141,8 +141,10 @@ class ZCUM_Age_Calculator {
         $page = 1;
         
         do {
+            $post_types = ZCUM_Settings::get('post_types', array('post', 'page'));
+            
             $args = array(
-                'post_type'      => array('post', 'page'),
+                'post_type'      => $post_types,
                 'post_status'    => 'publish',
                 'posts_per_page' => $batch_size,
                 'paged'          => $page,

@@ -59,6 +59,11 @@ class ZCUM_Dashboard_Widget {
         }
         $posts = $this->get_oldest_posts();
         
+        // Show top action bar
+        echo '<div class="zcum-widget-header-action">';
+        echo '<a href="' . esc_url(admin_url('admin.php?page=zcum-analytics')) . '" class="zcum-minimal-link">' . esc_html__('View Content Insights →', 'zevvolabs-content-update-monitor') . '</a>';
+        echo '</div>';
+        
         // Show help text and instructions
         $this->render_help_section();
         
@@ -270,8 +275,8 @@ class ZCUM_Dashboard_Widget {
      */
     private function render_action_buttons() {
         echo '<div class="zcum-action-buttons">';
-        echo '<a href="' . esc_url(admin_url('edit.php')) . '" class="button button-secondary">' . esc_html__('View All Posts', 'zevvolabs-content-update-monitor') . '</a> ';
-        echo '<a href="' . esc_url(admin_url('edit.php?post_type=page')) . '" class="button button-secondary">' . esc_html__('View All Pages', 'zevvolabs-content-update-monitor') . '</a>';
+        echo '<a href="' . esc_url(admin_url('admin.php?page=zcum-analytics')) . '" class="button button-primary">' . esc_html__('View Content Insights', 'zevvolabs-content-update-monitor') . '</a> ';
+        echo '<a href="' . esc_url(admin_url('edit.php')) . '" class="button button-secondary">' . esc_html__('View All Posts', 'zevvolabs-content-update-monitor') . '</a>';
         echo '</div>';
     }
 }

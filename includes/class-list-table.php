@@ -24,18 +24,19 @@ class ZCUM_List_Table {
      * @since 1.0.0
      */
     public function __construct() {
-        // Posts
-        add_filter('manage_posts_columns', array($this, 'add_column'));
-        add_action('manage_posts_custom_column', array($this, 'render_column'), 10, 2);
-        add_filter('manage_edit-post_sortable_columns', array($this, 'make_sortable'));
+        $post_types = ZCUM_Settings::get('post_types', array('post', 'page'));
         
-        // Pages
-        add_filter('manage_pages_columns', array($this, 'add_column'));
-        add_action('manage_pages_custom_column', array($this, 'render_column'), 10, 2);
-        add_filter('manage_edit-page_sortable_columns', array($this, 'make_sortable'));
+        foreach ($post_types as $type) {
+            add_filter("manage_{$type}_posts_columns", array($this, 'add_column'));
+            add_action("manage_{$type}_posts_custom_column", array($this, 'render_column'), 10, 2);
+            add_filter("manage_edit-{$type}_sortable_columns", array($this, 'make_sortable'));
+        }
         
         // Admin styles
         add_action('admin_enqueue_scripts', array($this, 'enqueue_styles'));
+        
+        // Sorting logic
+        add_action('pre_get_posts', array($this, 'handle_sorting'));
     }
 
     /**
@@ -49,10 +50,12 @@ class ZCUM_List_Table {
         $new_columns = array();
         
         foreach ($columns as $key => $value) {
-            $new_columns[$key] = $value;
             if ($key === 'date') {
-                $new_columns['content_age'] = __('Content Age', 'zevvolabs-content-update-monitor');
+                $new_columns['content_age'] = __('Age', 'zevvolabs-content-update-monitor');
+                $new_columns['zcum_views']  = __('Views', 'zevvolabs-content-update-monitor');
+                $new_columns['zcum_score']  = __('Engagement', 'zevvolabs-content-update-monitor');
             }
+            $new_columns[$key] = $value;
         }
         
         return $new_columns;
@@ -66,55 +69,45 @@ class ZCUM_List_Table {
      * @param int $post_id Post ID
      */
     public function render_column($column, $post_id) {
-        if ($column !== 'content_age') {
-            return;
-        }
-        
-        $post = get_post($post_id);
-        if (!$post || $post->post_status !== 'publish') {
-            echo '<span class="zcum-age-draft">—</span>';
-            return;
-        }
-        
-        // Try to get cached age data first
-        $age_days = get_post_meta($post_id, '_zcum_age_days', true);
-        $category = get_post_meta($post_id, '_zcum_age_category', true);
-        
-        // If no cached data, calculate on the fly
-        if ($age_days === '' || $category === '') {
-            $age_days = ZCUM_Age_Calculator::calculate_age($post_id);
-            $category = ZCUM_Age_Calculator::get_age_category($age_days);
+        if ($column === 'content_age') {
+            $post = get_post($post_id);
+            if (!$post || $post->post_status !== 'publish') {
+                echo '<span class="zcum-age-draft">—</span>';
+                return;
+            }
             
-            // Cache for future use
-            update_post_meta($post_id, '_zcum_age_days', $age_days);
-            update_post_meta($post_id, '_zcum_age_category', $category);
+            $age_days = get_post_meta($post_id, '_zcum_age_days', true);
+            $category = get_post_meta($post_id, '_zcum_age_category', true);
+            
+            if ($age_days === '' || $category === '') {
+                $age_days = ZCUM_Age_Calculator::calculate_age($post_id);
+                $category = ZCUM_Age_Calculator::get_age_category($age_days);
+                update_post_meta($post_id, '_zcum_age_days', $age_days);
+                update_post_meta($post_id, '_zcum_age_category', $category);
+            }
+            
+            $display = ZCUM_Age_Calculator::format_age_display($age_days);
+            $category_labels = array(
+                'fresh'      => __('Fresh', 'zevvolabs-content-update-monitor'),
+                'aging'      => __('Aging', 'zevvolabs-content-update-monitor'),
+                'stale'      => __('Stale', 'zevvolabs-content-update-monitor'),
+                'very-stale' => __('Very Stale', 'zevvolabs-content-update-monitor'),
+            );
+            $category_label = isset($category_labels[$category]) ? $category_labels[$category] : '';
+            
+            printf(
+                '<span class="zcum-age-%s" title="%s">%s</span>',
+                esc_attr($category),
+                esc_attr($category_label),
+                esc_html($display)
+            );
+        } elseif ($column === 'zcum_views') {
+            $views = get_post_meta($post_id, '_zcum_total_views', true);
+            echo esc_html(number_format_i18n((int)$views));
+        } elseif ($column === 'zcum_score') {
+            $score = get_post_meta($post_id, '_zcum_engagement_score', true);
+            echo esc_html(number_format_i18n((float)$score, 1));
         }
-        
-        $display = ZCUM_Age_Calculator::format_age_display($age_days);
-        $modified_date = get_the_modified_date('', $post_id);
-        
-        // Get category label for ARIA
-        $category_labels = array(
-            'fresh'      => __('Fresh content', 'zevvolabs-content-update-monitor'),
-            'aging'      => __('Aging content', 'zevvolabs-content-update-monitor'),
-            'stale'      => __('Stale content', 'zevvolabs-content-update-monitor'),
-            'very-stale' => __('Very stale content', 'zevvolabs-content-update-monitor'),
-        );
-        $category_label = isset($category_labels[$category]) ? $category_labels[$category] : '';
-        
-        // translators: %s: The date when the post was last modified.
-        $title_text = __('Last modified: %s', 'zevvolabs-content-update-monitor');
-        $title_text = sprintf($title_text, $modified_date);
-        
-        // translators: %1$s: Age category label, %2$s: Formatted age display.
-        $aria_label = sprintf(__('%1$s: %2$s', 'zevvolabs-content-update-monitor'), $category_label, $display);
-        printf(
-            '<span class="zcum-age-%s" title="%s" aria-label="%s">%s</span>',
-            esc_attr($category),
-            esc_attr($title_text),
-            esc_attr($aria_label),
-            esc_html($display)
-        );
     }
 
     /**
@@ -125,7 +118,9 @@ class ZCUM_List_Table {
      * @return array Modified sortable columns
      */
     public function make_sortable($columns) {
-        $columns['content_age'] = 'modified'; // Sort by post_modified
+        $columns['content_age'] = 'modified';
+        $columns['zcum_views']  = 'zcum_views';
+        $columns['zcum_score']  = 'zcum_score';
         return $columns;
     }
 
@@ -144,6 +139,28 @@ class ZCUM_List_Table {
                 array(),
                 ZCUM_VERSION
             );
+        }
+    }
+
+    /**
+     * Handle sorting for custom columns
+     * 
+     * @since 1.0.1
+     * @param WP_Query $query
+     */
+    public function handle_sorting($query) {
+        if (!is_admin() || !$query->is_main_query()) {
+            return;
+        }
+
+        $orderby = $query->get('orderby');
+
+        if ('zcum_views' === $orderby) {
+            $query->set('meta_key', '_zcum_total_views');
+            $query->set('orderby', 'meta_value_num');
+        } elseif ('zcum_score' === $orderby) {
+            $query->set('meta_key', '_zcum_engagement_score');
+            $query->set('orderby', 'meta_value_num');
         }
     }
 }

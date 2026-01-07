@@ -231,3 +231,21 @@
         margin-bottom: 8px;
     }
 }
+
+/* Minimal Header Action */
+.zcum-widget-header-action {
+    margin-bottom: 12px;
+    text-align: right;
+}
+
+.zcum-minimal-link {
+    font-size: 13px;
+    font-weight: 500;
+    text-decoration: none;
+    color: #2271b1;
+}
+
+.zcum-minimal-link:hover {
+    text-decoration: underline;
+    color: #135e96;
+}
