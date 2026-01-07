@@ -1,6 +1,6 @@
 <?php
 /**
- * Plugin Name:       Zevvolabs Content Update Monitor
+ * Plugin Name:       Content Freshness Monitor
  * Plugin URI:        https://wordpress.org/plugins/zevvolabs-content-update-monitor/
  * Description:       Monitor content age and track outdated posts needing updates. Dashboard widget shows oldest content with color-coded indicators.
  * Version:           1.0.1
@@ -35,7 +35,7 @@ if (version_compare(get_bloginfo('version'), '5.8', '<')) {
 function zcum_wp_version_notice() {
     ?>
     <div class="notice notice-error">
-        <p><?php esc_html_e('Zevvolabs Content Update Monitor requires WordPress 5.8 or higher. Please update WordPress.', 'zevvolabs-content-update-monitor'); ?></p>
+        <p><?php esc_html_e('Content Freshness Monitor requires WordPress 5.8 or higher. Please update WordPress.', 'zevvolabs-content-update-monitor'); ?></p>
     </div>
     <?php
 }
@@ -199,3 +199,20 @@ function zcum_deactivate() {
     wp_clear_scheduled_hook('zcum_cleanup_analytics');
 }
 
+// Add plugin action links
+add_filter('plugin_action_links_' . plugin_basename(__FILE__), 'zcum_plugin_action_links');
+
+/**
+ * Add Dashboard/Settings links to plugin page
+ * 
+ * @since 1.0.1
+ * @param array $links Existing links
+ * @return array Modified links
+ */
+function zcum_plugin_action_links($links) {
+    $action_links = array(
+        'dashboard' => '<a href="' . admin_url('admin.php?page=zcum-analytics') . '" style="font-weight:bold;">' . __('Dashboard', 'zevvolabs-content-update-monitor') . '</a>',
+        'settings'  => '<a href="' . admin_url('admin.php?page=zcum-settings') . '">' . __('Settings', 'zevvolabs-content-update-monitor') . '</a>',
+    );
+    return array_merge($action_links, $links);
+}

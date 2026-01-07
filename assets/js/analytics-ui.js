@@ -1,5 +1,5 @@
 /**
- * Zevvolabs Content Update Monitor - Analytics UI JS
+ * Content Freshness Monitor - Analytics UI JS
  * 
  * @package ZevvolabsContentUpdateMonitor
  * @since 1.0.1
@@ -168,7 +168,7 @@
 
         topContent.forEach(item => {
             body.append(`
-                <tr>
+    < tr >
                     <td><strong>${item.title}</strong></td>
                     <td>${item.views}</td>
                     <td>${item.unique_views || 0}</td>
@@ -176,15 +176,15 @@
                     <td>${item.avg_time || 0}s</td>
                     <td><span class="zcum-score-pill">${item.score || 0}</span></td>
                     <td>${item.age}</td>
-                </tr>
-            `);
+                </tr >
+    `);
         });
     }
 
     function updateExportLink(days, postType) {
         const link = $('.zcum-header-actions a.button-secondary');
         const baseUrl = link.attr('href').split('&days=')[0].split('&post_type=')[0];
-        link.attr('href', `${baseUrl}&days=${days}&post_type=${postType}`);
+        link.attr('href', `${baseUrl}& days=${days}& post_type=${postType} `);
     }
 
     function updateDateLabel(days) {

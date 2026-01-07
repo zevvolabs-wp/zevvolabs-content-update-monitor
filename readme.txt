@@ -1,6 +1,6 @@
-=== Zevvolabs Content Update Monitor ===
+=== Content Freshness Monitor ===
 Contributors: zevvolabs
-Tags: content, seo, monitoring, dashboard, analytics
+Tags: seo, content audit, content decay, stale content, analytics, ranking, traffic, update monitor, content freshness, seo tools
 Requires at least: 5.8
 Tested up to: 6.9
 Requires PHP: 7.4
@@ -9,260 +9,96 @@ License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 Donate link: https://ko-fi.com/zevvolabs
 
-Monitor content age and track outdated posts needing updates. Dashboard widget shows oldest content with color-coded indicators.
+Stop content decay and boost SEO rankings. Automatically find stale posts, track content age, and measure user engagement with one powerful dashboard.
 
 == Description ==
 
-Zevvolabs Content Update Monitor is a powerful WordPress plugin designed to help website owners, bloggers, and content marketers identify outdated content that may be hurting their SEO rankings and user engagement. This essential SEO tool provides instant visual indicators of content age through an intuitive dashboard widget and comprehensive list table columns.
+> **"Freshness is a Query Dependent Ranking Factor." - Google**
 
-**🚀 Key Features:**
+Are you losing traffic to **Content Decay**? Search engines love fresh content, but keeping track of hundreds of old posts is impossible manually. 
 
-* **Smart Dashboard Widget** - Displays 25 oldest posts/pages with intelligent color-coded age indicators
-* **Content Age Column** - Adds "Content Age" column to Posts and Pages list tables for comprehensive content management
-* **Visual Age Indicators** - Green (fresh), Yellow (aging), Orange (stale), Red (very stale) for instant content assessment
-* **Zero Configuration Required** - Works immediately after activation with no setup needed
-* **Sortable Content Columns** - Sort posts by content age for efficient content management
-* **Automatic Daily Updates** - Background age calculation via WordPress cron for optimal performance
-* **Performance Optimized** - Intelligent caching system ensures fast loading without impacting site speed
-* **User-Friendly Interface** - Clear help text, legends, and action buttons for easy navigation
-* **Mobile Responsive** - Fully responsive design that works on all devices
+**Content Freshness Monitor** is the ultimate "set it and forget it" tool for serious bloggers, SEOs, and content marketers. We turn your WordPress dashboard into a **Content Audit Command Center**.
 
-**📊 Age Categories & SEO Impact:**
+Instantly spot which posts are hurting your rankings and know exactly what to update next.
 
-* **Fresh Content** (0-180 days) - Recently updated content that maintains SEO authority
-* **Aging Content** (181-365 days) - Content that may need review to maintain search rankings
-* **Stale Content** (366-730 days) - Content requiring updates to prevent SEO decline
-* **Very Stale Content** (731+ days) - Urgent update required to restore search visibility
+### 🚀 Why You Need This Plugin
+*   **Stop Traffic Leaks**: Identify "Stale" and "Very Stale" content before it drops off Google page 1.
+*   **Boost Engagement**: Fresh content keeps users on site longer. We prove it with built-in engagement tracking.
+*   **Save Hours**: No more manually checking dates. See the health of your entire site in seconds.
+*   **Data-Driven Decisions**: Don't guess. Use our "Engagement Score" to prioritize high-value updates.
 
-**🎯 Perfect For:**
+### 🔥 Key Features
 
-* **Bloggers & Content Creators** managing 50-500+ posts
-* **Content Marketers** tracking content freshness for SEO optimization
-* **Small Business Owners** maintaining website quality and search rankings
-* **SEO Professionals** conducting content audits and optimization
-* **Website Managers** ensuring content remains relevant and engaging
-* **E-commerce Sites** keeping product descriptions and blog content fresh
-* **News Websites** managing article freshness and relevance
-* **Educational Sites** maintaining up-to-date course materials and resources
+#### 1. Smart Content Age Monitoring
+*   **Visual Color-Coded Dashboard**: See your content health at a glance.
+    *   🟢 **Fresh (0-6 months)**: SEO Safe.
+    *   🟡 **Aging (6-12 months)**: Watch list.
+    *   🟠 **Stale (1-2 years)**: Needs Attention.
+    *   🔴 **Very Stale (2+ years)**: **Urgent Update Needed!**
+*   **Automatic Tracking**: Runs silently in the background. Updates status automatically when you edit a post.
 
-**🔧 Technical Excellence:**
+#### 2. Built-in SEO Analytics
+Don't just update *old* posts; update *important* ones. Our privacy-focused analytics engine tracks:
+*   **Real User Engagement**: See which posts actually get read, not just clicked.
+*   **Time on Page**: Identify thin content that causes high bounce rates.
+*   **Click Tracking**: Monitor internal link performance.
+*   **Engagement Score**: A proprietary metric combining views, clicks, and reading time to find your best content.
 
-* **WordPress Standards Compliant** - Follows all WordPress coding standards and best practices
-* **Security First** - Comprehensive input validation, output escaping, and SQL injection prevention
-* **Accessibility Ready** - WCAG AA compliant with screen reader support and keyboard navigation
-* **Translation Ready** - Complete internationalization with POT file included
-* **Performance Optimized** - Minimal database impact with intelligent caching
-* **No External Dependencies** - Pure WordPress implementation with no third-party APIs
-* **Clean Uninstall** - Complete data cleanup when plugin is removed
+#### 3. Workflow Integrations
+*   **Admin Columns**: Sort your "All Posts" list by Age or Engagement Score.
+*   **Dashboard Widget**: Your top 25 "Update Candidates" right on login.
+*   **CSV Export**: Download full audit reports for client presentations or team meetings.
+*   **Filterable Reports**: Slice data by Post Type (Posts, Pages, Custom Types) or Date Range.
 
-**📈 SEO Benefits:**
+### 🏆 Perfect For:
+*   **Content Marketers**: Manage your editorial calendar more effectively.
+*   **SEO Agencies**: Offer "Content Audit" services to clients with zero manual work.
+*   **Niche Site Owners**: Revive old affiliate posts to boost revenue.
+*   **News & Magazines**: Keep evergreen content relevant.
 
-* **Improve Search Rankings** - Identify and update stale content that may be losing search visibility
-* **Content Audit Tool** - Comprehensive overview of all content age across your site
-* **Editorial Calendar Support** - Visual indicators help plan content update schedules
-* **User Experience Enhancement** - Fresh content improves user engagement and reduces bounce rates
-* **Search Engine Optimization** - Regular content updates signal freshness to search engines
-* **Content Strategy Planning** - Data-driven insights for content marketing decisions
-
-**🛡️ Privacy & Security:**
-
-This plugin prioritizes your privacy and security. It processes only your existing WordPress content locally and does not collect, store, or transmit any personal data. No external API calls are made, and no data is sent to third parties.
+### 🔐 Privacy & Performance First
+*   **No Bloat**: Optimized database tables ensure your site stays fast.
+*   **GDPR Friendly**: Optional IP anonymization and "Do Not Track" support.
+*   **Zero 3rd Party Data**: All analytics data stays on YOUR server. We don't see anything.
 
 == Installation ==
 
-**Method 1: WordPress Admin (Recommended)**
-
-1. Log in to your WordPress admin dashboard
-2. Navigate to **Plugins > Add New**
-3. Search for "Zevvolabs Content Update Monitor"
-4. Click **Install Now** and then **Activate**
-5. The dashboard widget will appear immediately in your admin sidebar
-
-**Method 2: Manual Upload**
-
-1. Download the plugin ZIP file from WordPress.org
-2. Go to **Plugins > Add New > Upload Plugin**
-3. Choose the ZIP file and click **Install Now**
-4. Click **Activate Plugin**
-5. Start monitoring your content freshness immediately
-
-**Method 3: FTP Upload**
-
-1. Extract the ZIP file to your computer
-2. Upload the `zevvolabs-content-update-monitor` folder to `/wp-content/plugins/`
-3. Activate the plugin through the **Plugins** menu in WordPress admin
-
-**⚡ Quick Start:**
-
-After activation, you'll immediately see:
-* **Dashboard Widget** in your admin sidebar showing oldest content
-* **Content Age Column** in your Posts and Pages list tables
-* **Color-coded indicators** throughout your admin interface
-* **Help text and guidance** for easy understanding
-
-No configuration required - the plugin works instantly!
+1.  **Install**: Go to Plugins > Add New > Search for "Content Freshness Monitor".
+2.  **Activate**: Click Activate.
+3.  **Done!**: Check your Dashboard. The "Oldest Content" widget is already working.
+4.  *(Optional)*: Go to **Content Insights > Settings** to tweak monitoring rules.
 
 == Frequently Asked Questions ==
 
-= Does this plugin require any configuration? =
+= Will this slow down my site? =
+**No.** We use a separate, lightweight database table for analytics and run age calculations via background Cron jobs. Your frontend load times remain lightning fast.
 
-No! Zevvolabs Content Update Monitor works immediately after activation. The dashboard widget appears automatically, and the Content Age column is added to your posts and pages lists without any setup required.
+= How does it help my SEO? =
+Google's "Freshness Algorithm" prioritizes up-to-date content. By identifying and updating stale posts, you signal to search engines that your site is active and relevant, often leading to ranking boosts.
 
-= How does the plugin calculate content age? =
+= Can I track Custom Post Types? =
+**Yes!** Go to the Settings page and select any registered public post type (e.g., Products, Portfolio, Events) to start monitoring them immediately.
 
-The plugin uses WordPress's built-in `post_modified` date to calculate content age. When you edit and save a post, the modification date updates and the age resets, ensuring accurate freshness tracking.
+= Is the analytics data compliant with GDPR? =
+Yes. We include options to anonymize IP addresses and exclude specific user roles (like Admins) from tracking. You own your data completely.
 
-= What age categories are used and why? =
+= Can I export the data? =
+Yes. You can export a full CSV report of your content's age and performance metrics directly from the "Content Insights" dashboard.
 
-* **Fresh (0-180 days)**: Recently updated content that maintains SEO authority
-* **Aging (181-365 days)**: Content that may need review to maintain search rankings  
-* **Stale (366-730 days)**: Content requiring updates to prevent SEO decline
-* **Very Stale (731+ days)**: Urgent update required to restore search visibility
+== Screenshots ==
 
-These categories are based on SEO best practices and search engine behavior patterns.
-
-= Does the plugin slow down my website? =
-
-Absolutely not! Zevvolabs Content Update Monitor is designed for optimal performance:
-* Uses WordPress cron for background processing
-* Implements intelligent caching to minimize database queries
-* Only loads on admin pages where needed
-* No impact on frontend site speed
-
-= Can I customize the age thresholds? =
-
-Version 1.0.0 uses optimized thresholds based on SEO research. Custom threshold settings may be available in future versions based on user feedback.
-
-= Does the plugin work with custom post types? =
-
-Version 1.0.0 focuses on Posts and Pages for maximum compatibility and performance. Custom post type support is planned for future versions.
-
-= Is the plugin translation ready? =
-
-Yes! Zevvolabs Content Update Monitor is fully translation ready with:
-* Complete POT file included
-* All user-facing strings properly internationalized
-* Ready for translation into any language
-* Community translations welcome
-
-= How does this help with SEO? =
-
-Zevvolabs Content Update Monitor helps improve SEO by:
-* Identifying stale content that may be losing search rankings
-* Providing visual cues for content update priorities
-* Supporting content audit and optimization workflows
-* Encouraging regular content maintenance
-* Improving overall site freshness signals to search engines
-
-= Does the plugin work with multisite installations? =
-
-Yes! Zevvolabs Content Update Monitor is fully compatible with WordPress multisite installations and will work on individual sites within the network.
-
-= What happens when I uninstall the plugin? =
-
-The plugin includes a complete uninstall script that:
-* Removes all plugin data and settings
-* Cleans up scheduled cron jobs
-* Deletes cached data
-* Leaves no traces in your database
-
-= Is there a pro version available? =
-
-Zevvolabs Content Update Monitor is currently available as a free plugin. Premium features may be considered based on community feedback and demand.
+1. **Content Insights Dashboard**: Comprehensive overview of site health, traffic trends, and engagement metrics.
+2. **Post List Integration**: SorTable "Content Age" and "Engagement" columns added to your standard WordPress post list.
+3. **Dashboard Widget**: The "Need Updates" list right on your generic admin dashboard.
+4. **Settings Panel**: Granular control over what to monitor and how to track.
 
 == Changelog ==
 
-= 1.0.0 =
-* **Initial Release** - Complete content update monitoring solution
-* **Dashboard Widget** - Shows 25 oldest posts/pages with comprehensive user guidance
-* **Content Age Columns** - Integrated into Posts and Pages list tables with sortable functionality
-* **Color-Coded System** - Green (fresh), Yellow (aging), Orange (stale), Red (very stale) indicators
-* **User Guidance** - Help text, legends, quick stats, and action buttons for intuitive use
-* **Performance Optimization** - Daily cron job with intelligent caching for optimal performance
-* **Accessibility Compliance** - WCAG AA compliant with screen reader and keyboard navigation support
-* **Security Implementation** - Comprehensive input validation, output escaping, and SQL injection prevention
-* **Translation Ready** - Complete internationalization with POT file for global accessibility
-* **WordPress Standards** - Full compliance with WordPress coding standards and best practices
-* **Zero Configuration** - Works immediately after activation with no setup required
-* **Mobile Responsive** - Fully responsive design for all device types
-* **Clean Uninstall** - Complete data cleanup when plugin is removed
-
-== Upgrade Notice ==
+= 1.0.1 =
+*   **Rebranding**: Renamed to "Content Freshness Monitor" to better reflect core value.
+*   **Feature**: Added detailed "Content Insights" analytics dashboard.
+*   **Feature**: Introduced "Engagement Score" algorithm.
+*   **Improvement**: Enhanced list table columns with sorting capabilities.
 
 = 1.0.0 =
-Initial release of Zevvolabs Content Update Monitor. This is a complete, production-ready plugin with no upgrade needed. Future versions will include additional features based on community feedback.
-
-== Support ==
-
-**Getting Help:**
-
-* **WordPress.org Support Forum**: [Visit our support forum](https://wordpress.org/support/plugin/zevvolabs-content-update-monitor/) for community support and discussions
-* **Documentation**: Comprehensive documentation available in the plugin files
-* **Bug Reports**: Report issues through the WordPress.org support forum
-* **Feature Requests**: Suggest new features through the support forum
-
-**Community Support:**
-
-* Join discussions with other users
-* Share tips and best practices
-* Get help from the community
-* Contribute to plugin improvement
-
-**Professional Support:**
-
-For professional support, custom development, or enterprise implementations, please contact the plugin author directly.
-
-**Support Development:**
-
-If you find this plugin helpful, consider supporting its development:
-
-* **☕ Buy me a coffee**: [Support on Ko-fi](https://ko-fi.com/zevvolabs)
-* **💝 One-time donation**: Help fund future updates and improvements
-* **⭐ Rate the plugin**: Leave a 5-star review on WordPress.org
-* **🐛 Report bugs**: Help improve the plugin by reporting issues
-
-== Privacy Policy ==
-
-**Data Processing:**
-
-Zevvolabs Content Update Monitor is designed with privacy and security as top priorities:
-
-* **No Data Collection**: The plugin does not collect, store, or transmit any personal data
-* **Local Processing Only**: All age calculations are performed locally on your WordPress installation
-* **No External APIs**: No external API calls are made to third-party services
-* **No Data Transmission**: No data is sent to external servers or services
-* **Existing Content Only**: The plugin only processes your existing WordPress content
-* **Transient Storage**: Temporary caching data is stored locally and automatically expires
-
-**What the Plugin Does:**
-
-* Calculates content age based on WordPress's built-in modification dates
-* Displays age information in your WordPress admin interface
-* Caches calculation results temporarily for performance
-* Provides visual indicators for content management
-
-**What the Plugin Does NOT Do:**
-
-* Collect personal information
-* Send data to external servers
-* Track user behavior
-* Store permanent personal data
-* Access external APIs
-* Share information with third parties
-
-**Compliance:**
-
-This plugin is designed to be compliant with:
-* GDPR (General Data Protection Regulation)
-* CCPA (California Consumer Privacy Act)
-* WordPress.org privacy guidelines
-* General privacy best practices
-
-**Data Retention:**
-
-* Cached data expires automatically after 1 hour
-* No permanent data storage beyond WordPress's standard post meta
-* Complete data cleanup on plugin uninstall
-* No residual data remains after removal
-
-For any privacy-related questions or concerns, please contact the plugin author through the WordPress.org support forum.
+*   Initial Release.

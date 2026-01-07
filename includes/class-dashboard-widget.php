@@ -37,7 +37,7 @@ class ZCUM_Dashboard_Widget {
         if (current_user_can('edit_posts') && current_user_can('read')) {
             wp_add_dashboard_widget(
                 'zcum_oldest_content',
-                __('Zevvolabs Content Update Monitor', 'zevvolabs-content-update-monitor'),
+                __('Content Freshness Monitor', 'zevvolabs-content-update-monitor'),
                 array($this, 'render_widget'),
                 null,
                 null,

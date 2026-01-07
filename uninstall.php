@@ -1,6 +1,6 @@
 <?php
 /**
- * Uninstall script for Zevvolabs Content Update Monitor
+ * Uninstall script for Content Freshness Monitor
  *
  * This file is executed when the plugin is deleted via WordPress admin.
  * It cleans up all plugin data including post meta and cron jobs.

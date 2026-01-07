@@ -1,5 +1,5 @@
 /**
- * Zevvolabs Content Update Monitor - Analytics Tracker
+ * Content Freshness Monitor - Analytics Tracker
  * 
  * @package ZevvolabsContentUpdateMonitor
  * @since 1.0.1
