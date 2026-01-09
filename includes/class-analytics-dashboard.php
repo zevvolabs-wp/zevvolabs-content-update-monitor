@@ -135,7 +135,9 @@ class ZCUM_Analytics_Dashboard {
                         $monitored_types = ZCUM_Settings::get('post_types', array('post', 'page'));
                         foreach ($monitored_types as $type) {
                             $obj = get_post_type_object($type);
-                            printf('<option value="%s">%s</option>', esc_attr($type), esc_html($obj->labels->name));
+                            if ($obj) {
+                                printf('<option value="%s">%s</option>', esc_attr($type), esc_html($obj->labels->name));
+                            }
                         }
                         ?>
                     </select>
@@ -146,51 +148,68 @@ class ZCUM_Analytics_Dashboard {
                             <option value="90"><?php esc_html_e('Last 90 Days', 'zevvolabs-content-update-monitor'); ?></option>
                         </select>
                     </div>
-                     <a href="#" id="zcum-export-csv" class="button button-secondary"><?php esc_html_e('Export CSV', 'zevvolabs-content-update-monitor'); ?></a>
+                     <a href="<?php echo esc_url(wp_nonce_url(admin_url('admin-ajax.php?action=zcum_export_csv'), 'zcum_export_csv')); ?>" id="zcum-export-csv" class="button button-secondary"><?php esc_html_e('Export CSV', 'zevvolabs-content-update-monitor'); ?></a>
                     <button type="button" id="zcum-reset-data" class="button button-link-delete" style="text-decoration:none; color:#b32d2e; border-color:#b32d2e;"><?php esc_html_e('Reset Data', 'zevvolabs-content-update-monitor'); ?></button>
-                    <span class="zcum-badge"><?php esc_html_e('v1.0.1 Active', 'zevvolabs-content-update-monitor'); ?></span>
+                    <span class="zcum-badge zcum-live-badge zcum-tooltip" data-tooltip="<?php esc_attr_e('Data updates hourly for performance.', 'zevvolabs-content-update-monitor'); ?>">⚡ <?php esc_html_e('Live Data', 'zevvolabs-content-update-monitor'); ?></span>
                 </div>
             </header>
 
             <div class="zcum-stats-grid">
                 <div class="zcum-stat-card view-card">
-                    <h3><?php esc_html_e('Total Impressions', 'zevvolabs-content-update-monitor'); ?></h3>
+                    <h3><?php esc_html_e('Total Impressions', 'zevvolabs-content-update-monitor'); ?> <span class="dashicons dashicons-visibility"></span></h3>
                     <div class="stat-value" id="zcum-total-views"><?php echo esc_html($stats['summary']['total_views']); ?></div>
                     <div class="stat-label" id="zcum-date-label"><?php esc_html_e('Last 30 days', 'zevvolabs-content-update-monitor'); ?></div>
                 </div>
                 <div class="zcum-stat-card user-card">
-                    <h3><?php esc_html_e('Unique Visitors', 'zevvolabs-content-update-monitor'); ?></h3>
+                    <h3><?php esc_html_e('Unique Visitors', 'zevvolabs-content-update-monitor'); ?> <span class="dashicons dashicons-admin-users"></span></h3>
                     <div class="stat-value" id="zcum-unique-views"><?php echo esc_html($stats['summary']['unique_views']); ?></div>
                     <div class="stat-label"><?php esc_html_e('Distinct people', 'zevvolabs-content-update-monitor'); ?></div>
                 </div>
                 <div class="zcum-stat-card click-card">
-                    <h3><?php esc_html_e('Total Clicks', 'zevvolabs-content-update-monitor'); ?></h3>
+                    <h3><?php esc_html_e('Total Clicks', 'zevvolabs-content-update-monitor'); ?> <span class="dashicons dashicons-networking"></span></h3>
                     <div class="stat-value" id="zcum-total-clicks"><?php echo esc_html($stats['summary']['total_clicks']); ?></div>
                     <div class="stat-label"><?php esc_html_e('Engagement events', 'zevvolabs-content-update-monitor'); ?></div>
                 </div>
                 <div class="zcum-stat-card time-card">
-                    <h3><?php esc_html_e('Avg. Time on Page', 'zevvolabs-content-update-monitor'); ?></h3>
+                    <h3><?php esc_html_e('Avg. Time on Page', 'zevvolabs-content-update-monitor'); ?> <span class="dashicons dashicons-clock"></span></h3>
                     <div class="stat-value" id="zcum-avg-time"><?php echo esc_html($stats['summary']['avg_time']); ?></div>
                     <div class="stat-label"><?php esc_html_e('User attention', 'zevvolabs-content-update-monitor'); ?></div>
                 </div>
             </div>
 
-            <div class="zcum-charts-grid">
-                <div class="zcum-chart-container main-chart">
-                    <h3><?php esc_html_e('Engagement Trends', 'zevvolabs-content-update-monitor'); ?></h3>
-                    <canvas id="zcum-engagement-chart"></canvas>
+            <!-- Charts Section -->
+            <div class="zcum-settings-grid" style="margin-bottom: 30px; grid-template-columns: 2fr 1fr;">
+                <!-- Main Chart -->
+                <div class="zcum-settings-card">
+                    <div class="zcum-card-header">
+                        <span class="dashicons dashicons-chart-area"></span>
+                        <h2><?php esc_html_e('Engagement Trends', 'zevvolabs-content-update-monitor'); ?></h2>
+                    </div>
+                    <div class="zcum-card-body" style="height: 400px; position: relative;">
+                        <canvas id="zcum-engagement-chart"></canvas>
+                    </div>
                 </div>
-                <div class="zcum-chart-container side-chart">
-                    <h3><?php esc_html_e('Content Health Distribution', 'zevvolabs-content-update-monitor'); ?></h3>
-                    <canvas id="zcum-health-chart"></canvas>
+
+                <!-- Side Chart -->
+                <div class="zcum-settings-card">
+                    <div class="zcum-card-header">
+                        <span class="dashicons dashicons-chart-pie"></span>
+                        <h2><?php esc_html_e('Content Health', 'zevvolabs-content-update-monitor'); ?></h2>
+                    </div>
+                    <div class="zcum-card-body" style="height: 400px; position: relative;">
+                         <canvas id="zcum-health-chart"></canvas>
+                    </div>
                 </div>
             </div>
 
             <!-- Monitoring Section -->
-            <div class="zcum-monitor-section">
-                <div class="zcum-table-container">
-                    <h3><?php esc_html_e('Content Update Monitor', 'zevvolabs-content-update-monitor'); ?></h3>
-                    <p class="description"><?php esc_html_e('Content that hasn\'t been updated recently. Keep your content fresh for better engagement.', 'zevvolabs-content-update-monitor'); ?></p>
+            <div class="zcum-settings-card" style="margin-bottom: 30px;">
+                <div class="zcum-card-header">
+                    <span class="dashicons dashicons-warning"></span>
+                    <h2><?php esc_html_e('Content Update Monitor', 'zevvolabs-content-update-monitor'); ?></h2>
+                </div>
+                <div class="zcum-card-body">
+                    <p class="zcum-helper-text" style="margin-bottom: 20px; margin-top:0;"><?php esc_html_e('Content that hasn\'t been updated recently. Keep your content fresh for better engagement.', 'zevvolabs-content-update-monitor'); ?></p>
                     
                     <div class="zcum-monitor-grid">
                         <?php
@@ -245,24 +264,30 @@ class ZCUM_Analytics_Dashboard {
                 </div>
             </div>
 
-            <div class="zcum-table-container">
-                <h3><?php esc_html_e('Top Performing Content', 'zevvolabs-content-update-monitor'); ?></h3>
-                <table class="zcum-table">
-                    <thead>
-                        <tr>
-                            <th><?php esc_html_e('Content Title', 'zevvolabs-content-update-monitor'); ?></th>
-                            <th><?php esc_html_e('Impressions', 'zevvolabs-content-update-monitor'); ?></th>
-                            <th><?php esc_html_e('Unique Views', 'zevvolabs-content-update-monitor'); ?></th>
-                            <th><?php esc_html_e('Clicks', 'zevvolabs-content-update-monitor'); ?></th>
-                            <th><?php esc_html_e('Avg. Time', 'zevvolabs-content-update-monitor'); ?></th>
-                            <th><?php esc_html_e('Engagement', 'zevvolabs-content-update-monitor'); ?></th>
-                            <th><?php esc_html_e('Age', 'zevvolabs-content-update-monitor'); ?></th>
-                        </tr>
-                    </thead>
-                    <tbody id="zcum-top-content-body">
-                        <!-- Loaded via JS -->
-                    </tbody>
-                </table>
+            <!-- Top Content Section -->
+            <div class="zcum-settings-card">
+                 <div class="zcum-card-header">
+                    <span class="dashicons dashicons-star-filled"></span>
+                    <h2><?php esc_html_e('Top Performing Content', 'zevvolabs-content-update-monitor'); ?></h2>
+                </div>
+                <div class="zcum-card-body">
+                    <table class="zcum-table">
+                        <thead>
+                            <tr>
+                                <th><?php esc_html_e('Content Title', 'zevvolabs-content-update-monitor'); ?></th>
+                                <th><?php esc_html_e('Impressions', 'zevvolabs-content-update-monitor'); ?> <span class="zcum-tooltip" data-tooltip="<?php esc_attr_e('Total number of times this page was viewed.', 'zevvolabs-content-update-monitor'); ?>"><span class="dashicons dashicons-info"></span></span></th>
+                                <th><?php esc_html_e('Unique Views', 'zevvolabs-content-update-monitor'); ?> <span class="zcum-tooltip" data-tooltip="<?php esc_attr_e('Number of distinct visitors (by session ID).', 'zevvolabs-content-update-monitor'); ?>"><span class="dashicons dashicons-info"></span></span></th>
+                                <th><?php esc_html_e('Clicks', 'zevvolabs-content-update-monitor'); ?> <span class="zcum-tooltip" data-tooltip="<?php esc_attr_e('Total clicks on internal links within this page.', 'zevvolabs-content-update-monitor'); ?>"><span class="dashicons dashicons-info"></span></span></th>
+                                <th><?php esc_html_e('Avg. Time', 'zevvolabs-content-update-monitor'); ?> <span class="zcum-tooltip" data-tooltip="<?php esc_attr_e('Average time spent on page per visit.', 'zevvolabs-content-update-monitor'); ?>"><span class="dashicons dashicons-info"></span></span></th>
+                                <th><?php esc_html_e('Engagement', 'zevvolabs-content-update-monitor'); ?> <span class="zcum-tooltip" data-tooltip="<?php esc_attr_e('Proprietary score: Views + (Clicks x 5) + (Time x 0.1)', 'zevvolabs-content-update-monitor'); ?>"><span class="dashicons dashicons-info"></span></span></th>
+                                <th><?php esc_html_e('Age', 'zevvolabs-content-update-monitor'); ?></th>
+                            </tr>
+                        </thead>
+                        <tbody id="zcum-top-content-body">
+                            <!-- Loaded via JS -->
+                        </tbody>
+                    </table>
+                </div>
             </div>
         </div>
         <?php

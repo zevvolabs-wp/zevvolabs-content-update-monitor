@@ -39,6 +39,7 @@
         // Initialize Charts
         initEngagementChart(stats.timeline);
         initHealthChart();
+        updateHealthChart(stats.health); // Populate with initial data
 
         // Handle Filter Change
         $('#zcum-date-range, #zcum-post-type-filter').on('change', function () {
@@ -168,7 +169,7 @@
 
         topContent.forEach(item => {
             body.append(`
-    < tr >
+                <tr>
                     <td><strong>${item.title}</strong></td>
                     <td>${item.views}</td>
                     <td>${item.unique_views || 0}</td>
@@ -176,15 +177,15 @@
                     <td>${item.avg_time || 0}s</td>
                     <td><span class="zcum-score-pill">${item.score || 0}</span></td>
                     <td>${item.age}</td>
-                </tr >
-    `);
+                </tr>
+            `);
         });
     }
 
     function updateExportLink(days, postType) {
         const link = $('.zcum-header-actions a.button-secondary');
         const baseUrl = link.attr('href').split('&days=')[0].split('&post_type=')[0];
-        link.attr('href', `${baseUrl}& days=${days}& post_type=${postType} `);
+        link.attr('href', `${baseUrl}&days=${days}&post_type=${postType}`);
     }
 
     function updateDateLabel(days) {
@@ -220,10 +221,10 @@
                 datasets: [{
                     data: [0, 0, 0, 0], // Initialize empty, will update via AJAX
                     backgroundColor: [
-                        '#166534', // Fresh (Green-800)
-                        '#854d0e', // Aging (Yellow-800)
-                        '#ea580c', // Stale (Orange-600)
-                        '#991b1b'  // Very Stale (Red-800)
+                        '#166534', // Fresh (Matches .zcum-status-fresh color)
+                        '#854d0e', // Aging (Matches .zcum-status-aging color)
+                        '#9a3412', // Stale (Matches .zcum-status-stale color)
+                        '#991b1b'  // Very Stale (Matches .zcum-status-very-stale color)
                     ],
                     borderWidth: 0
                 }]
@@ -247,7 +248,7 @@
             const btn = $(this);
             btn.prop('disabled', true).text('Resetting...');
 
-            $.post(zcumAnalytics.ajaxurl, {
+            $.post(zcumAnalytics.ajaxUrl, {
                 action: 'zcum_reset_data',
                 nonce: zcumAnalytics.nonce
             }, function (response) {

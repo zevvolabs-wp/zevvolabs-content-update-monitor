@@ -57,6 +57,8 @@ Don't just update *old* posts; update *important* ones. Our privacy-focused anal
 *   **News & Magazines**: Keep evergreen content relevant.
 
 ### 🔐 Privacy & Performance First
+*   **Role-Based Exclusion**: Don't skew your data. Easily exclude Administrators, Editors, or any other user role from being tracked.
+*   **Total Data Control**: One-click "Reset Data" button to instantly wipe all analytics records for testing or privacy compliance.
 *   **No Bloat**: Optimized database tables ensure your site stays fast.
 *   **GDPR Friendly**: Optional IP anonymization and "Do Not Track" support.
 *   **Zero 3rd Party Data**: All analytics data stays on YOUR server. We don't see anything.
@@ -95,10 +97,12 @@ Yes. You can export a full CSV report of your content's age and performance metr
 == Changelog ==
 
 = 1.0.1 =
-*   **Rebranding**: Renamed to "Content Freshness Monitor" to better reflect core value.
-*   **Feature**: Added detailed "Content Insights" analytics dashboard.
-*   **Feature**: Introduced "Engagement Score" algorithm.
-*   **Improvement**: Enhanced list table columns with sorting capabilities.
+*   **NEW:** Premium UI Redesign - Completely overhauled Settings and Dashboard with card layouts, icons, and smooth toggle switches.
+*   **NEW:** Smart Hourly Caching - Analytics data is now cached for 1 hour to ensure zero impact on site performance.
+*   **NEW:** Live Data Badge - Added indicator with tooltip explaining data freshness.
+*   **FIXED:** Resolved data discrepancy between graphs and tables.
+*   **FIXED:** Settings now correctly save unchecked states (Role exclusions).
+*   **FIXED:** "Reset Data" button now works reliably.
 
 = 1.0.0 =
 *   Initial Release.

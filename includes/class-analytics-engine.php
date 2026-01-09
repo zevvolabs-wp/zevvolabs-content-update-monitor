@@ -207,7 +207,7 @@ class ZCUM_Analytics_Engine {
         $post_type = isset($args['post_type']) ? sanitize_key($args['post_type']) : 'any';
         
         // Check cache first
-        $cache_key = 'zcum_stats_' . $days . '_' . $post_type;
+        $cache_key = 'zcum_stats_v2_' . $days . '_' . $post_type;
         $cached = get_transient($cache_key);
         if (false !== $cached) {
             return $cached;
@@ -311,6 +311,9 @@ class ZCUM_Analytics_Engine {
     /**
      * Get top content based on views/score
      */
+    /**
+     * Get top content based on views/score
+     */
     public function get_top_content($args = array()) {
         global $wpdb;
         $table_name = $wpdb->prefix . 'zcum_analytics';
@@ -326,20 +329,34 @@ class ZCUM_Analytics_Engine {
         $where_sql = implode(' AND ', $where);
 
         // phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.DirectDatabaseQuery
-        $results = $wpdb->get_results("SELECT a.post_id, COUNT(*) as views, COUNT(DISTINCT a.session_id) as unique_views
+        $sql = "SELECT 
+                a.post_id, 
+                COUNT(CASE WHEN a.event_type = 'view' THEN 1 END) as views,
+                COUNT(DISTINCT CASE WHEN a.event_type = 'view' THEN a.session_id END) as unique_views,
+                COUNT(CASE WHEN a.event_type = 'click' THEN 1 END) as clicks,
+                AVG(CASE WHEN a.event_type = 'time' THEN CAST(a.event_value AS DECIMAL(10,2)) END) as avg_time
              FROM {$table_name} a 
              JOIN {$wpdb->posts} p ON a.post_id = p.ID
-             WHERE a.event_type = 'view' AND $where_sql 
+             WHERE $where_sql 
              GROUP BY a.post_id 
+             HAVING views > 0
              ORDER BY views DESC 
-             LIMIT 5", ARRAY_A);
+             LIMIT 5";
+             
+        $results = $wpdb->get_results($sql, ARRAY_A);
         // phpcs:enable WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.DirectDatabaseQuery
 
         foreach ($results as &$row) {
             $row['title'] = get_the_title($row['post_id']);
-            $row['clicks'] = get_post_meta($row['post_id'], '_zcum_total_clicks', true);
-            $row['avg_time'] = get_post_meta($row['post_id'], '_zcum_avg_time', true);
-            $row['score'] = get_post_meta($row['post_id'], '_zcum_engagement_score', true);
+            $row['views'] = (int)$row['views'];
+            $row['unique_views'] = (int)$row['unique_views'];
+            $row['clicks'] = (int)$row['clicks'];
+            $row['avg_time'] = round((float)$row['avg_time'], 1);
+            
+            // Calculate slice score dynamically for this period
+            // Score = Views + (Clicks * 5) + (Avg Time * 0.1)
+            $row['score'] = round($row['views'] + ($row['clicks'] * 5) + ($row['avg_time'] * 0.1), 1);
+            
             $row['age'] = ZCUM_Age_Calculator::format_age_display(ZCUM_Age_Calculator::calculate_age($row['post_id']));
         }
 
@@ -388,7 +405,7 @@ class ZCUM_Analytics_Engine {
         // phpcs:enable WordPress.DB.PreparedSQL.InterpolatedNotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter, WordPress.DB.DirectDatabaseQuery
         
         // Clear cache after purge
-        $this->clear_stats_cache();
+        self::clear_stats_cache();
     }
 
     /**
@@ -396,7 +413,7 @@ class ZCUM_Analytics_Engine {
      * 
      * @since 1.0.1
      */
-    private function clear_stats_cache() {
+    private static function clear_stats_cache() {
         global $wpdb;
         
         // Delete all zcum_stats transients
