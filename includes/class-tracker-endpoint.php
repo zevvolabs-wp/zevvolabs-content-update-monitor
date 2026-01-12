@@ -47,10 +47,11 @@ class ZCUM_Tracker_Endpoint {
      */
     public function handle_tracking($request) {
         // Simple nonce check for protection (sent in headers)
+        // Nonce check is optional for public tracking to support caching
+        // We do not enforce 403 here because cached pages might have expired nonces
         $nonce = $request->get_header('X-WP-Nonce');
-        if (!wp_verify_nonce($nonce, 'wp_rest')) {
-            // Log or silence? Silencing for now to prevent bot discovery
-            return new WP_REST_Response(array('status' => 'error', 'message' => 'Invalid nonce'), 403);
+        if ($nonce && !wp_verify_nonce($nonce, 'wp_rest')) {
+             // Optional: Log this if needed, but don't block
         }
 
         $params = $request->get_json_params();
@@ -88,13 +89,38 @@ class ZCUM_Tracker_Endpoint {
             }
         }
 
+        /**
+         * Filter whether to allow tracking for this request.
+         *
+         * @since 1.0.2
+         *
+         * @param bool            $should_track Whether tracking is allowed.
+         * @param WP_REST_Request $request      The current request object.
+         */
+        if (!apply_filters('zcum_should_track', true, $request)) {
+             return new WP_REST_Response(array('status' => 'blocked_by_custom_filter'), 200);
+        }
+
         $engine = new ZCUM_Analytics_Engine();
-        $result = $engine->record_event(array(
+        
+        $event_data = array(
             'post_id'     => intval($params['post_id']),
             'event_type'  => sanitize_key($params['event_type']),
             'event_value' => sanitize_textarea_field($params['event_value'] ?? ''),
             'session_id'  => sanitize_text_field($params['session_id'] ?? ''),
-        ));
+        );
+
+        /**
+         * Filter the event data before recording.
+         *
+         * @since 1.0.2
+         *
+         * @param array $event_data The prepared event data.
+         * @param array $params     Raw request parameters.
+         */
+        $event_data = apply_filters('zcum_tracker_event_data', $event_data, $params);
+
+        $result = $engine->record_event($event_data);
 
         if ($result) {
             return new WP_REST_Response(array('status' => 'success', 'id' => $result), 200);

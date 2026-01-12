@@ -41,8 +41,7 @@ function zcum_wp_version_notice() {
 }
 
 // Define constants
-$zcum_plugin_data = get_file_data(__FILE__, array('Version' => 'Version'));
-define('ZCUM_VERSION', $zcum_plugin_data['Version']);
+define('ZCUM_VERSION', '1.0.1');
 define('ZCUM_PLUGIN_DIR', plugin_dir_path(__FILE__));
 define('ZCUM_PLUGIN_URL', plugin_dir_url(__FILE__));
 

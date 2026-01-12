@@ -19,6 +19,26 @@
     z-index: 50;
 }
 
+/* Utilities */
+.zcum-grid-2-1 {
+    grid-template-columns: 2fr 1fr;
+}
+
+.zcum-mb-30 {
+    margin-bottom: 30px;
+}
+
+.zcum-chart-body {
+    height: 400px;
+    position: relative;
+}
+
+@media (max-width: 1024px) {
+    .zcum-grid-2-1 {
+        grid-template-columns: 1fr;
+    }
+}
+
 .zcum-analytics-header h1 {
     font-size: 32px;
     font-weight: 800;

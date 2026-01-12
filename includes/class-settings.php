@@ -403,7 +403,18 @@ class ZCUM_Settings {
      */
     public static function get($key, $default = null) {
         $options = get_option('zcum_settings');
-        return isset($options[$key]) ? $options[$key] : $default;
+        $value = isset($options[$key]) ? $options[$key] : $default;
+
+        /**
+         * Filter a specific setting value.
+         *
+         * @since 1.0.2
+         *
+         * @param mixed  $value   The setting value.
+         * @param string $key     The setting key.
+         * @param mixed  $default The default value.
+         */
+        return apply_filters('zcum_get_setting', $value, $key, $default);
     }
 
     /**

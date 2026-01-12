@@ -88,6 +88,12 @@ class ZCUM_Analytics_Dashboard {
                 'last30Days' => __('Last 30 days', 'zevvolabs-content-update-monitor'),
                 'last90Days' => __('Last 90 days', 'zevvolabs-content-update-monitor'),
             ),
+            'colors' => array(
+                'fresh'     => '#166534',
+                'aging'     => '#854d0e',
+                'stale'     => '#9a3412',
+                'veryStale' => '#991b1b',
+            ),
         ));
     }
 
@@ -178,14 +184,14 @@ class ZCUM_Analytics_Dashboard {
             </div>
 
             <!-- Charts Section -->
-            <div class="zcum-settings-grid" style="margin-bottom: 30px; grid-template-columns: 2fr 1fr;">
+            <div class="zcum-settings-grid zcum-grid-2-1 zcum-mb-30">
                 <!-- Main Chart -->
                 <div class="zcum-settings-card">
                     <div class="zcum-card-header">
                         <span class="dashicons dashicons-chart-area"></span>
                         <h2><?php esc_html_e('Engagement Trends', 'zevvolabs-content-update-monitor'); ?></h2>
                     </div>
-                    <div class="zcum-card-body" style="height: 400px; position: relative;">
+                    <div class="zcum-card-body zcum-chart-body">
                         <canvas id="zcum-engagement-chart"></canvas>
                     </div>
                 </div>
@@ -196,14 +202,14 @@ class ZCUM_Analytics_Dashboard {
                         <span class="dashicons dashicons-chart-pie"></span>
                         <h2><?php esc_html_e('Content Health', 'zevvolabs-content-update-monitor'); ?></h2>
                     </div>
-                    <div class="zcum-card-body" style="height: 400px; position: relative;">
+                    <div class="zcum-card-body zcum-chart-body">
                          <canvas id="zcum-health-chart"></canvas>
                     </div>
                 </div>
             </div>
 
             <!-- Monitoring Section -->
-            <div class="zcum-settings-card" style="margin-bottom: 30px;">
+            <div class="zcum-settings-card zcum-mb-30">
                 <div class="zcum-card-header">
                     <span class="dashicons dashicons-warning"></span>
                     <h2><?php esc_html_e('Content Update Monitor', 'zevvolabs-content-update-monitor'); ?></h2>

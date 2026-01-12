@@ -1,6 +1,6 @@
 === Content Freshness Monitor ===
 Contributors: zevvolabs
-Tags: seo, content audit, content decay, stale content, analytics, ranking, traffic, update monitor, content freshness, seo tools
+Tags: content freshness, content audit, seo analytics, update monitor, stale content
 Requires at least: 5.8
 Tested up to: 6.9
 Requires PHP: 7.4

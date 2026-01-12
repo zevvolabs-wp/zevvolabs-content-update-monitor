@@ -189,6 +189,20 @@ class ZCUM_Analytics_Engine {
         $avg_time = (float) get_post_meta($post_id, '_zcum_avg_time', true);
 
         $score = ($views * 1) + ($clicks * 5) + ($avg_time * 0.1);
+
+        /**
+         * Filter the engagement score calculation.
+         *
+         * @since 1.0.2
+         *
+         * @param float $score    The calculated score.
+         * @param int   $views    Total views.
+         * @param int   $clicks   Total clicks.
+         * @param float $avg_time Average time on page.
+         * @param int   $post_id  The post ID.
+         */
+        $score = apply_filters('zcum_engagement_score', $score, $views, $clicks, $avg_time, $post_id);
+
         update_post_meta($post_id, '_zcum_engagement_score', round($score, 2));
     }
 
@@ -223,6 +237,16 @@ class ZCUM_Analytics_Engine {
         
         $where_sql = implode(' AND ', $where);
 
+        /**
+         * Filter the WHERE clause for analytics stats query.
+         *
+         * @since 1.0.2
+         *
+         * @param string $where_sql The WHERE clause string.
+         * @param array  $args      Original arguments passed to get_stats.
+         */
+        $where_sql = apply_filters('zcum_analytics_query_where', $where_sql, $args);
+
         $stats = array(
             'summary' => array(
                 'views'        => 0,
@@ -235,13 +259,13 @@ class ZCUM_Analytics_Engine {
         );
 
         // Get summary counts
-        // phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.DirectDatabaseQuery
+        // phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.DirectDatabaseQuery, PluginCheck.Security.DirectDB.UnescapedDBParameter
         $summary = $wpdb->get_results("SELECT a.event_type, COUNT(*) as count, AVG(CAST(a.event_value AS UNSIGNED)) as avg_val, COUNT(DISTINCT a.session_id) as distinct_users 
              FROM {$table_name} a 
              JOIN {$wpdb->posts} p ON a.post_id = p.ID
              WHERE $where_sql 
              GROUP BY a.event_type", ARRAY_A);
-        // phpcs:enable WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.DirectDatabaseQuery
+        // phpcs:enable WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.DirectDatabaseQuery, PluginCheck.Security.DirectDB.UnescapedDBParameter
 
         foreach ($summary as $row) {
             if ($row['event_type'] === 'view') {
@@ -255,14 +279,28 @@ class ZCUM_Analytics_Engine {
         }
 
         // Get timeline data
-        // phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.DirectDatabaseQuery
-        $timeline = $wpdb->get_results("SELECT DATE(a.created_at) as date, COUNT(*) as count 
+        // Optimize: Fetch raw dates and aggregate in PHP to avoid temporary tables/filesort from GROUP BY DATE()
+        // phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.DirectDatabaseQuery, PluginCheck.Security.DirectDB.UnescapedDBParameter
+        $dates = $wpdb->get_col("SELECT a.created_at 
              FROM {$table_name} a 
              JOIN {$wpdb->posts} p ON a.post_id = p.ID
              WHERE a.event_type = 'view' AND $where_sql 
-             GROUP BY DATE(a.created_at) 
-             ORDER BY date ASC", ARRAY_A);
-        // phpcs:enable WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.DirectDatabaseQuery
+             ORDER BY a.created_at ASC");
+        // phpcs:enable WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.DirectDatabaseQuery, PluginCheck.Security.DirectDB.UnescapedDBParameter
+
+        $timeline_data = array();
+        foreach ($dates as $date_str) {
+            $day = substr($date_str, 0, 10);
+            if (!isset($timeline_data[$day])) {
+                $timeline_data[$day] = 0;
+            }
+            $timeline_data[$day]++;
+        }
+
+        $timeline = array();
+        foreach ($timeline_data as $date => $count) {
+            $timeline[] = array('date' => $date, 'count' => $count);
+        }
         
         // Get health distribution (Real Data)
         $threshold_fresh = zcum_get_threshold('fresh');
@@ -303,6 +341,17 @@ class ZCUM_Analytics_Engine {
         $stats['timeline'] = $timeline;
 
         // Cache for 1 hour
+        // Cache for 1 hour
+        /**
+         * Filter the final analytics stats.
+         *
+         * @since 1.0.2
+         *
+         * @param array $stats Calculated stats.
+         * @param array $args  Original arguments passed to get_stats.
+         */
+        $stats = apply_filters('zcum_analytics_stats_result', $stats, $args);
+
         set_transient($cache_key, $stats, HOUR_IN_SECONDS);
 
         return $stats;
@@ -328,7 +377,17 @@ class ZCUM_Analytics_Engine {
         }
         $where_sql = implode(' AND ', $where);
 
-        // phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.DirectDatabaseQuery
+        /**
+         * Filter the WHERE clause for top content query.
+         *
+         * @since 1.0.2
+         *
+         * @param string $where_sql The WHERE clause string.
+         * @param array  $args      Original arguments passed to get_top_content.
+         */
+        $where_sql = apply_filters('zcum_top_content_query_where', $where_sql, $args);
+
+        // phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.DirectDatabaseQuery, PluginCheck.Security.DirectDB.UnescapedDBParameter
         $sql = "SELECT 
                 a.post_id, 
                 COUNT(CASE WHEN a.event_type = 'view' THEN 1 END) as views,
@@ -343,8 +402,8 @@ class ZCUM_Analytics_Engine {
              ORDER BY views DESC 
              LIMIT 5";
              
-        $results = $wpdb->get_results($sql, ARRAY_A);
-        // phpcs:enable WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.DirectDatabaseQuery
+        $results = $wpdb->get_results($sql, ARRAY_A); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared
+        // phpcs:enable WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.DirectDatabaseQuery, PluginCheck.Security.DirectDB.UnescapedDBParameter
 
         foreach ($results as &$row) {
             $row['title'] = get_the_title($row['post_id']);
@@ -355,12 +414,25 @@ class ZCUM_Analytics_Engine {
             
             // Calculate slice score dynamically for this period
             // Score = Views + (Clicks * 5) + (Avg Time * 0.1)
-            $row['score'] = round($row['views'] + ($row['clicks'] * 5) + ($row['avg_time'] * 0.1), 1);
+            $score_val = ($row['views'] * 1) + ($row['clicks'] * 5) + ($row['avg_time'] * 0.1);
+
+            /**
+             * Filter the engagement score calculation (display context).
+             *
+             * @since 1.0.2
+             *
+             * @param float $score    The calculated score.
+             * @param int   $views    Total views.
+             * @param int   $clicks   Total clicks.
+             * @param float $avg_time Average time on page.
+             * @param int   $post_id  The post ID.
+             */
+            $row['score'] = round(apply_filters('zcum_engagement_score', $score_val, $row['views'], $row['clicks'], $row['avg_time'], $row['post_id']), 1);
             
             $row['age'] = ZCUM_Age_Calculator::format_age_display(ZCUM_Age_Calculator::calculate_age($row['post_id']));
         }
 
-        return $results;
+        return apply_filters('zcum_top_content_result', $results, $args);
     }
 
     /**

@@ -168,17 +168,16 @@
         }
 
         topContent.forEach(item => {
-            body.append(`
-                <tr>
-                    <td><strong>${item.title}</strong></td>
-                    <td>${item.views}</td>
-                    <td>${item.unique_views || 0}</td>
-                    <td>${item.clicks || 0}</td>
-                    <td>${item.avg_time || 0}s</td>
-                    <td><span class="zcum-score-pill">${item.score || 0}</span></td>
-                    <td>${item.age}</td>
-                </tr>
-            `);
+            const row = $('<tr>');
+            row.append($('<td>').append($('<strong>').text(item.title))); // Secure text insertion
+            row.append($('<td>').text(item.views));
+            row.append($('<td>').text(item.unique_views || 0));
+            row.append($('<td>').text(item.clicks || 0));
+            row.append($('<td>').text((item.avg_time || 0) + 's'));
+            row.append($('<td>').append($('<span class="zcum-score-pill">').text(item.score || 0)));
+            row.append($('<td>').text(item.age));
+
+            body.append(row);
         });
     }
 
@@ -221,16 +220,17 @@
                 datasets: [{
                     data: [0, 0, 0, 0], // Initialize empty, will update via AJAX
                     backgroundColor: [
-                        '#166534', // Fresh (Matches .zcum-status-fresh color)
-                        '#854d0e', // Aging (Matches .zcum-status-aging color)
-                        '#9a3412', // Stale (Matches .zcum-status-stale color)
-                        '#991b1b'  // Very Stale (Matches .zcum-status-very-stale color)
+                        zcumAnalytics.colors.fresh,
+                        zcumAnalytics.colors.aging,
+                        zcumAnalytics.colors.stale,
+                        zcumAnalytics.colors.veryStale
                     ],
                     borderWidth: 0
                 }]
             },
             options: {
                 responsive: true,
+                maintainAspectRatio: false,
                 plugins: {
                     legend: {
                         position: 'bottom'
