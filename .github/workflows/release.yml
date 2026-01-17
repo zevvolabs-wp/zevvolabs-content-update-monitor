@@ -50,6 +50,7 @@ jobs:
           # Remove development/test files if they exist
           # Keep readme.txt (required for WordPress.org), remove other markdown files
           find . -maxdepth 1 -name "*.md" -type f -delete 2>/dev/null || true
+          find . -maxdepth 1 -name "*.markdown" -type f -delete 2>/dev/null || true
           rm -f *.sql 2>/dev/null || true
           rm -f *.sh 2>/dev/null || true
           rm -f bulk-test-data.php 2>/dev/null || true
