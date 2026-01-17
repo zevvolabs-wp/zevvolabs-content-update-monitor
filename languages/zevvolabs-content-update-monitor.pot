@@ -1,23 +1,24 @@
-# Copyright (C) 2025 zevvolabs
+# Copyright (C) 2026 zevvolabs
 # This file is distributed under the GPL v2 or later.
 msgid ""
 msgstr ""
-"Project-Id-Version: Zevvolabs Content Update Monitor 1.0.0\n"
-"Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/zevvolabs-content-update-monitor/\n"
+"Project-Id-Version: Content Freshness Monitor 1.0.1\n"
+"Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/zevvolabs-content-update-monitor\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2025-12-02T11:01:02+00:00\n"
+"POT-Creation-Date: 2026-01-12T18:50:17+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"X-Generator: WP-CLI 2.11.0\n"
+"X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: zevvolabs-content-update-monitor\n"
 
 #. Plugin Name of the plugin
 #: zevvolabs-content-update-monitor.php
-#: includes/class-dashboard-widget.php:39
-msgid "Zevvolabs Content Update Monitor"
+#: includes/class-dashboard-widget.php:40
+#: includes/class-settings.php:281
+msgid "Content Freshness Monitor"
 msgstr ""
 
 #. Plugin URI of the plugin
@@ -40,10 +41,6 @@ msgstr ""
 msgid "https://profiles.wordpress.org/zevvolabs/"
 msgstr ""
 
-#: zevvolabs-content-update-monitor.php:39
-msgid "Zevvolabs Content Update Monitor requires WordPress 5.8 or higher. Please update WordPress."
-msgstr ""
-
 #: includes/class-age-calculator.php:92
 msgid "Today"
 msgstr ""
@@ -54,6 +51,7 @@ msgstr ""
 
 #. translators: %d: Number of days.
 #: includes/class-age-calculator.php:97
+#, php-format
 msgid "%d day ago"
 msgid_plural "%d days ago"
 msgstr[0] ""
@@ -61,6 +59,7 @@ msgstr[1] ""
 
 #. translators: %d: Number of months.
 #: includes/class-age-calculator.php:102
+#, php-format
 msgid "%d month ago"
 msgid_plural "%d months ago"
 msgstr[0] ""
@@ -68,109 +67,477 @@ msgstr[1] ""
 
 #. translators: %s: Number of years (formatted with decimals).
 #: includes/class-age-calculator.php:108
+#, php-format
 msgid "%s years ago"
 msgstr ""
 
-#: includes/class-dashboard-widget.php:66
+#: includes/class-analytics-dashboard.php:40
+#: includes/class-analytics-dashboard.php:41
+#: includes/class-analytics-dashboard.php:136
+msgid "Content Insights"
+msgstr ""
+
+#: includes/class-analytics-dashboard.php:87
+msgid "Last 7 days"
+msgstr ""
+
+#: includes/class-analytics-dashboard.php:88
+#: includes/class-analytics-dashboard.php:167
+msgid "Last 30 days"
+msgstr ""
+
+#: includes/class-analytics-dashboard.php:89
+msgid "Last 90 days"
+msgstr ""
+
+#: includes/class-analytics-dashboard.php:139
+msgid "All Post Types"
+msgstr ""
+
+#: includes/class-analytics-dashboard.php:152
+msgid "Last 7 Days"
+msgstr ""
+
+#: includes/class-analytics-dashboard.php:153
+msgid "Last 30 Days"
+msgstr ""
+
+#: includes/class-analytics-dashboard.php:154
+msgid "Last 90 Days"
+msgstr ""
+
+#: includes/class-analytics-dashboard.php:157
+msgid "Export CSV"
+msgstr ""
+
+#: includes/class-analytics-dashboard.php:158
+msgid "Reset Data"
+msgstr ""
+
+#: includes/class-analytics-dashboard.php:159
+msgid "Data updates hourly for performance."
+msgstr ""
+
+#: includes/class-analytics-dashboard.php:159
+msgid "Live Data"
+msgstr ""
+
+#: includes/class-analytics-dashboard.php:165
+msgid "Total Impressions"
+msgstr ""
+
+#: includes/class-analytics-dashboard.php:170
+msgid "Unique Visitors"
+msgstr ""
+
+#: includes/class-analytics-dashboard.php:172
+msgid "Distinct people"
+msgstr ""
+
+#: includes/class-analytics-dashboard.php:175
+msgid "Total Clicks"
+msgstr ""
+
+#: includes/class-analytics-dashboard.php:177
+msgid "Engagement events"
+msgstr ""
+
+#: includes/class-analytics-dashboard.php:180
+msgid "Avg. Time on Page"
+msgstr ""
+
+#: includes/class-analytics-dashboard.php:182
+msgid "User attention"
+msgstr ""
+
+#: includes/class-analytics-dashboard.php:192
+msgid "Engagement Trends"
+msgstr ""
+
+#: includes/class-analytics-dashboard.php:203
+msgid "Content Health"
+msgstr ""
+
+#: includes/class-analytics-dashboard.php:215
+msgid "Content Update Monitor"
+msgstr ""
+
+#: includes/class-analytics-dashboard.php:218
+msgid "Content that hasn't been updated recently. Keep your content fresh for better engagement."
+msgstr ""
+
+#: includes/class-analytics-dashboard.php:224
+msgid "Great job! All your content is fresh."
+msgstr ""
+
+#: includes/class-analytics-dashboard.php:230
+msgid "Title"
+msgstr ""
+
+#: includes/class-analytics-dashboard.php:231
+msgid "Last Modified"
+msgstr ""
+
+#: includes/class-analytics-dashboard.php:232
+msgid "Status"
+msgstr ""
+
+#: includes/class-analytics-dashboard.php:233
+msgid "Action"
+msgstr ""
+
+#: includes/class-analytics-dashboard.php:259
+msgid "Update"
+msgstr ""
+
+#: includes/class-analytics-dashboard.php:277
+msgid "Top Performing Content"
+msgstr ""
+
+#: includes/class-analytics-dashboard.php:283
+msgid "Content Title"
+msgstr ""
+
+#: includes/class-analytics-dashboard.php:284
+msgid "Impressions"
+msgstr ""
+
+#: includes/class-analytics-dashboard.php:284
+msgid "Total number of times this page was viewed."
+msgstr ""
+
+#: includes/class-analytics-dashboard.php:285
+msgid "Unique Views"
+msgstr ""
+
+#: includes/class-analytics-dashboard.php:285
+msgid "Number of distinct visitors (by session ID)."
+msgstr ""
+
+#: includes/class-analytics-dashboard.php:286
+msgid "Clicks"
+msgstr ""
+
+#: includes/class-analytics-dashboard.php:286
+msgid "Total clicks on internal links within this page."
+msgstr ""
+
+#: includes/class-analytics-dashboard.php:287
+msgid "Avg. Time"
+msgstr ""
+
+#: includes/class-analytics-dashboard.php:287
+msgid "Average time spent on page per visit."
+msgstr ""
+
+#: includes/class-analytics-dashboard.php:288
+#: includes/class-list-table.php:56
+msgid "Engagement"
+msgstr ""
+
+#: includes/class-analytics-dashboard.php:288
+msgid "Proprietary score: Views + (Clicks x 5) + (Time x 0.1)"
+msgstr ""
+
+#: includes/class-analytics-dashboard.php:289
+#: includes/class-list-table.php:54
+msgid "Age"
+msgstr ""
+
+#: includes/class-analytics-dashboard.php:311
+msgid "Unauthorized"
+msgstr ""
+
+#: includes/class-dashboard-widget.php:64
+msgid "View Content Insights →"
+msgstr ""
+
+#: includes/class-dashboard-widget.php:72
 msgid "No posts found. Publish content to start monitoring."
 msgstr ""
 
-#: includes/class-dashboard-widget.php:67
+#: includes/class-dashboard-widget.php:73
 msgid "Create Your First Post"
 msgstr ""
 
-#: includes/class-dashboard-widget.php:155
-#: includes/class-list-table.php:98
+#: includes/class-dashboard-widget.php:161
 msgid "Fresh content"
 msgstr ""
 
-#: includes/class-dashboard-widget.php:156
-#: includes/class-list-table.php:99
+#: includes/class-dashboard-widget.php:162
 msgid "Aging content"
 msgstr ""
 
-#: includes/class-dashboard-widget.php:157
-#: includes/class-list-table.php:100
+#: includes/class-dashboard-widget.php:163
 msgid "Stale content"
 msgstr ""
 
-#: includes/class-dashboard-widget.php:158
-#: includes/class-list-table.php:101
+#: includes/class-dashboard-widget.php:164
 msgid "Very stale content"
 msgstr ""
 
 #. translators: %s: The date when the post was last modified.
-#: includes/class-dashboard-widget.php:168
-#: includes/class-list-table.php:106
+#: includes/class-dashboard-widget.php:174
+#, php-format
 msgid "Last modified: %s"
 msgstr ""
 
 #. translators: %1$s: Age category label, %2$s: Formatted age display.
-#: includes/class-dashboard-widget.php:187
-#: includes/class-list-table.php:110
+#: includes/class-dashboard-widget.php:193
+#, php-format
 msgid "%1$s: %2$s"
 msgstr ""
 
-#: includes/class-dashboard-widget.php:205
+#: includes/class-dashboard-widget.php:211
 msgid "What is this?"
 msgstr ""
 
-#: includes/class-dashboard-widget.php:206
+#: includes/class-dashboard-widget.php:212
 msgid "This widget shows your oldest content that may need updating. Click any post to edit it."
 msgstr ""
 
-#: includes/class-dashboard-widget.php:210
+#: includes/class-dashboard-widget.php:216
 msgid "Fresh content indicator"
 msgstr ""
 
-#: includes/class-dashboard-widget.php:210
+#: includes/class-dashboard-widget.php:216
 msgid "Fresh (0-6 months)"
 msgstr ""
 
-#: includes/class-dashboard-widget.php:211
+#: includes/class-dashboard-widget.php:217
 msgid "Aging content indicator"
 msgstr ""
 
-#: includes/class-dashboard-widget.php:211
+#: includes/class-dashboard-widget.php:217
 msgid "Aging (6-12 months)"
 msgstr ""
 
-#: includes/class-dashboard-widget.php:212
+#: includes/class-dashboard-widget.php:218
 msgid "Stale content indicator"
 msgstr ""
 
-#: includes/class-dashboard-widget.php:212
+#: includes/class-dashboard-widget.php:218
 msgid "Stale (1-2 years)"
 msgstr ""
 
-#: includes/class-dashboard-widget.php:213
+#: includes/class-dashboard-widget.php:219
 msgid "Very stale content indicator"
 msgstr ""
 
-#: includes/class-dashboard-widget.php:213
+#: includes/class-dashboard-widget.php:219
 msgid "Very Stale (2+ years)"
 msgstr ""
 
-#: includes/class-dashboard-widget.php:243
+#: includes/class-dashboard-widget.php:249
 msgid "Posts Shown"
 msgstr ""
 
-#: includes/class-dashboard-widget.php:250
+#: includes/class-dashboard-widget.php:256
 msgid "Need Urgent Update"
 msgstr ""
 
-#: includes/class-dashboard-widget.php:258
+#: includes/class-dashboard-widget.php:264
 msgid "Aging Content"
 msgstr ""
 
-#: includes/class-dashboard-widget.php:272
+#: includes/class-dashboard-widget.php:278
+msgid "View Content Insights"
+msgstr ""
+
+#: includes/class-dashboard-widget.php:279
 msgid "View All Posts"
 msgstr ""
 
-#: includes/class-dashboard-widget.php:273
-msgid "View All Pages"
+#: includes/class-list-table.php:55
+msgid "Views"
 msgstr ""
 
-#: includes/class-list-table.php:54
-msgid "Content Age"
+#: includes/class-list-table.php:91
+msgid "Fresh"
+msgstr ""
+
+#: includes/class-list-table.php:92
+msgid "Aging"
+msgstr ""
+
+#: includes/class-list-table.php:93
+msgid "Stale"
+msgstr ""
+
+#: includes/class-list-table.php:94
+msgid "Very Stale"
+msgstr ""
+
+#: includes/class-settings.php:68
+msgid "ZCUM Settings"
+msgstr ""
+
+#: includes/class-settings.php:69
+#: includes/class-settings.php:279
+#: zevvolabs-content-update-monitor.php:214
+msgid "Settings"
+msgstr ""
+
+#: includes/class-settings.php:88
+msgid "General Settings"
+msgstr ""
+
+#: includes/class-settings.php:95
+msgid "Monitor Post Types"
+msgstr ""
+
+#: includes/class-settings.php:104
+msgid "Analytics & Tracking"
+msgstr ""
+
+#: includes/class-settings.php:111
+msgid "Enable Analytics"
+msgstr ""
+
+#: includes/class-settings.php:120
+#: includes/class-settings.php:344
+msgid "Data Retention (Days)"
+msgstr ""
+
+#: includes/class-settings.php:129
+msgid "Exclude Roles from Tracking"
+msgstr ""
+
+#: includes/class-settings.php:138
+#: includes/class-settings.php:350
+msgid "IP Blacklist"
+msgstr ""
+
+#: includes/class-settings.php:142
+msgid "One IP per line."
+msgstr ""
+
+#: includes/class-settings.php:147
+#: includes/class-settings.php:321
+msgid "Anonymize IP Addresses"
+msgstr ""
+
+#: includes/class-settings.php:156
+msgid "Disable Tracking for Logged-in Users"
+msgstr ""
+
+#: includes/class-settings.php:160
+msgid "Disable tracking for all logged-in users (overrides role exclusions)."
+msgstr ""
+
+#: includes/class-settings.php:165
+#: includes/class-settings.php:323
+msgid "Respect \"Do Not Track\""
+msgstr ""
+
+#: includes/class-settings.php:169
+msgid "Respect browser Do Not Track header."
+msgstr ""
+
+#: includes/class-settings.php:174
+msgid "Enable Click Tracking"
+msgstr ""
+
+#: includes/class-settings.php:178
+msgid "Track when users click on links within content."
+msgstr ""
+
+#: includes/class-settings.php:183
+msgid "Enable Time Tracking"
+msgstr ""
+
+#: includes/class-settings.php:187
+msgid "Track how much time users spend on each page."
+msgstr ""
+
+#: includes/class-settings.php:294
+msgid "Monitoring Rules"
+msgstr ""
+
+#: includes/class-settings.php:298
+msgid "Monitored Post Types"
+msgstr ""
+
+#: includes/class-settings.php:299
+msgid "Select the content types you want to track for freshness. Unchecked types will not appear in reports."
+msgstr ""
+
+#: includes/class-settings.php:304
+msgid "Excluded User Roles"
+msgstr ""
+
+#: includes/class-settings.php:305
+msgid "Activity from these user roles will NOT be counted in analytics. Excluding Administrators is recommended to keep data accurate."
+msgstr ""
+
+#: includes/class-settings.php:315
+msgid "Privacy & Tracking"
+msgstr ""
+
+#: includes/class-settings.php:319
+msgid "Enable Analytics Engine"
+msgstr ""
+
+#: includes/class-settings.php:319
+msgid "Turn off to stop all data collection. Existing data will remain."
+msgstr ""
+
+#: includes/class-settings.php:321
+msgid "Complies with GDPR by masking the last octet of user IP addresses before storage."
+msgstr ""
+
+#: includes/class-settings.php:323
+msgid "If a visitor's browser sends a DNT request, ignore them completely."
+msgstr ""
+
+#: includes/class-settings.php:325
+msgid "Disable for Logged-in Users"
+msgstr ""
+
+#: includes/class-settings.php:325
+msgid "Stop tracking anyone who is logged in, regardless of their role."
+msgstr ""
+
+#: includes/class-settings.php:334
+msgid "Advanced Scope"
+msgstr ""
+
+#: includes/class-settings.php:338
+msgid "Track Link Clicks"
+msgstr ""
+
+#: includes/class-settings.php:338
+msgid "Monitor which internal links users are clicking on your pages."
+msgstr ""
+
+#: includes/class-settings.php:340
+msgid "Track Time on Page"
+msgstr ""
+
+#: includes/class-settings.php:340
+msgid "Measure how long users stay on your content (User Attention)."
+msgstr ""
+
+#: includes/class-settings.php:346
+msgid "Automatically delete analytics data older than this many days to keep your database lean."
+msgstr ""
+
+#: includes/class-settings.php:352
+msgid "Enter one IP address per line to block them from tracking (e.g., office IP)."
+msgstr ""
+
+#: includes/class-settings.php:360
+msgid "Changes save to database immediately."
+msgstr ""
+
+#: includes/class-settings.php:361
+msgid "Save Settings"
+msgstr ""
+
+#: zevvolabs-content-update-monitor.php:38
+msgid "Content Freshness Monitor requires WordPress 5.8 or higher. Please update WordPress."
+msgstr ""
+
+#: zevvolabs-content-update-monitor.php:213
+msgid "Dashboard"
 msgstr ""
