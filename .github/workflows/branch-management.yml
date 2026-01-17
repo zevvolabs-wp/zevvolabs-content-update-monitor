@@ -101,7 +101,7 @@ jobs:
       - name: Get Version
         id: get_version
         run: |
-          VERSION=$(grep "Version:" content-freshness-alert.php | sed 's/.*Version: *//')
+          VERSION=$(grep "Version:" zevvolabs-content-update-monitor.php | sed 's/.*Version: *//')
           echo "VERSION=${VERSION}" >> $GITHUB_ENV
       
       - name: Create WordPress.org Release Package
