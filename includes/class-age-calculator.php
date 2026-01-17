@@ -141,8 +141,10 @@ class ZCUM_Age_Calculator {
         $page = 1;
         
         do {
+            $post_types = ZCUM_Settings::get('post_types', array('post', 'page'));
+            
             $args = array(
-                'post_type'      => array('post', 'page'),
+                'post_type'      => $post_types,
                 'post_status'    => 'publish',
                 'posts_per_page' => $batch_size,
                 'paged'          => $page,
@@ -156,10 +158,7 @@ class ZCUM_Age_Calculator {
             
             // Error handling for get_posts
             if (is_wp_error($post_ids)) {
-                if (defined('WP_DEBUG') && WP_DEBUG) {
-                    // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log
-                    error_log('CFM: Failed to get posts for age update - ' . $post_ids->get_error_message());
-                }
+
                 break;
             }
             
@@ -181,10 +180,7 @@ class ZCUM_Age_Calculator {
                         $error_count++;
                     }
                 } catch (Exception $e) {
-                    if (defined('WP_DEBUG') && WP_DEBUG) {
-                        // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log
-                        error_log(sprintf('CFM: Error updating post %d - %s', $post_id, $e->getMessage()));
-                    }
+
                     $error_count++;
                 }
             }
@@ -193,20 +189,13 @@ class ZCUM_Age_Calculator {
             
             // Prevent infinite loops
             if ($page > 1000) {
-                if (defined('WP_DEBUG') && WP_DEBUG) {
-                    // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log
-                    error_log('CFM: Batch processing stopped after 1000 pages to prevent infinite loop');
-                }
+
                 break;
             }
             
         } while (count($post_ids) === $batch_size);
         
-        // Log results
-        if ($error_count > 0 && defined('WP_DEBUG') && WP_DEBUG) {
-            // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log
-            error_log(sprintf('CFM: Age update completed - %d successful, %d errors', $processed_count, $error_count));
-        }
+
         
         // Clear dashboard cache to reflect updates
         delete_transient('zcum_dashboard_widget_data');
@@ -243,10 +232,7 @@ class ZCUM_Age_Calculator {
             // Clear dashboard cache
             delete_transient('zcum_dashboard_widget_data');
         } catch (Exception $e) {
-            if (defined('WP_DEBUG') && WP_DEBUG) {
-                // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log
-                error_log(sprintf('CFM: Error updating single post %d - %s', $post_id, $e->getMessage()));
-            }
+
         }
     }
 
