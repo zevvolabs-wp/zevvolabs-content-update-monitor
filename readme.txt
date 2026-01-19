@@ -1,6 +1,6 @@
 === Content Freshness Monitor ===
 Contributors: zevvolabs
-Tags: content freshness, content audit, seo analytics, update monitor, stale content
+Tags: content freshness, content audit, seo analytics, update monitor, stale content, stale content finder, content audit wordpress, seo freshness check
 Requires at least: 5.8
 Tested up to: 6.9
 Requires PHP: 7.4
@@ -75,7 +75,7 @@ Don't just update *old* posts; update *important* ones. Our privacy-focused anal
 = Will this slow down my site? =
 **No.** We use a separate, lightweight database table for analytics and run age calculations via background Cron jobs. Your frontend load times remain lightning fast.
 
-= How does it help my SEO? =
+= How does this improve Google rankings? =
 Google's "Freshness Algorithm" prioritizes up-to-date content. By identifying and updating stale posts, you signal to search engines that your site is active and relevant, often leading to ranking boosts.
 
 = Can I track Custom Post Types? =
