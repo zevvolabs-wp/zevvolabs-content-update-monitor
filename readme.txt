@@ -4,7 +4,7 @@ Tags: content freshness, content audit, seo analytics, update monitor, stale con
 Requires at least: 5.8
 Tested up to: 6.9
 Requires PHP: 7.4
-Stable tag: 1.0.1
+Stable tag: 1.0.2
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 Donate link: https://ko-fi.com/zevvolabs
@@ -95,6 +95,10 @@ Yes. You can export a full CSV report of your content's age and performance metr
 4. **Settings Panel**: Granular control over what to monitor and how to track.
 
 == Changelog ==
+
+= 1.0.2 =
+*   **NEW:** Smart Feedback System - We now kindly ask for feedback only when your site health is great, ensuring a polite experience.
+*   **IMPROVEMENT:** Optimized analytics health scoring logic.
 
 = 1.0.1 =
 *   **NEW:** Premium UI Redesign - Completely overhauled Settings and Dashboard with card layouts, icons, and smooth toggle switches.

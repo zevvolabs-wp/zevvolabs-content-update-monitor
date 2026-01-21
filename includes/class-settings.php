@@ -364,6 +364,9 @@ class ZCUM_Settings {
             </form>
         </div>
         <?php
+        if (class_exists('ZCUM_Analytics_Dashboard')) {
+            ZCUM_Analytics_Dashboard::render_feedback_popup();
+        }
     }
 
     /**

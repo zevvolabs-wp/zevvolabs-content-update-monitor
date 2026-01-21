@@ -41,7 +41,7 @@ function zcum_wp_version_notice() {
 }
 
 // Define constants
-define('ZCUM_VERSION', '1.0.1');
+define('ZCUM_VERSION', '1.0.2');
 define('ZCUM_PLUGIN_DIR', plugin_dir_path(__FILE__));
 define('ZCUM_PLUGIN_URL', plugin_dir_url(__FILE__));
 
@@ -114,8 +114,13 @@ function zcum_activate() {
             wp_schedule_event(time(), 'daily', 'zcum_cleanup_analytics');
         }
     }
+    
+    // 4. Set install date if not present (for feedback system)
+    if (false === get_option('zcum_install_date')) {
+        add_option('zcum_install_date', time());
+    }
 
-    // 4. Flush rewrite rules for REST API
+    // 5. Flush rewrite rules for REST API
     // This fixes "rest_no_route" errors immediately upon activation
     // We do NOT need to register routes here, just flushing is enough to ensure wp-json works
     flush_rewrite_rules();
@@ -139,6 +144,11 @@ function zcum_check_version() {
     if ($installed_version !== ZCUM_VERSION) {
         // Run activation logic (handles table creation, rewrite flush)
         zcum_activate();
+        
+        // Ensure install date is set for upgraders (backfill)
+        if (false === get_option('zcum_install_date')) {
+             update_option('zcum_install_date', time());
+        }
         
         // Update version in DB
         update_option('zcum_version', ZCUM_VERSION);
