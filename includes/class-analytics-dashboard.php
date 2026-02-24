@@ -283,12 +283,10 @@ class ZCUM_Analytics_Dashboard {
                         <thead>
                             <tr>
                                 <th><?php esc_html_e('Content Title', 'zevvolabs-content-update-monitor'); ?></th>
-                                <th><?php esc_html_e('Impressions', 'zevvolabs-content-update-monitor'); ?> <span class="zcum-tooltip" data-tooltip="<?php esc_attr_e('Total number of times this page was viewed.', 'zevvolabs-content-update-monitor'); ?>"><span class="dashicons dashicons-info"></span></span></th>
-                                <th><?php esc_html_e('Unique Views', 'zevvolabs-content-update-monitor'); ?> <span class="zcum-tooltip" data-tooltip="<?php esc_attr_e('Number of distinct visitors (by session ID).', 'zevvolabs-content-update-monitor'); ?>"><span class="dashicons dashicons-info"></span></span></th>
+                                <th><?php esc_html_e('Impressions / Views / Age', 'zevvolabs-content-update-monitor'); ?> <span class="zcum-tooltip" data-tooltip="<?php esc_attr_e('Impressions: total page views. Unique Views: distinct visitors. Age: time since last update.', 'zevvolabs-content-update-monitor'); ?>"><span class="dashicons dashicons-info"></span></span></th>
                                 <th><?php esc_html_e('Clicks', 'zevvolabs-content-update-monitor'); ?> <span class="zcum-tooltip" data-tooltip="<?php esc_attr_e('Total clicks on internal links within this page.', 'zevvolabs-content-update-monitor'); ?>"><span class="dashicons dashicons-info"></span></span></th>
                                 <th><?php esc_html_e('Avg. Time', 'zevvolabs-content-update-monitor'); ?> <span class="zcum-tooltip" data-tooltip="<?php esc_attr_e('Average time spent on page per visit.', 'zevvolabs-content-update-monitor'); ?>"><span class="dashicons dashicons-info"></span></span></th>
                                 <th><?php esc_html_e('Engagement', 'zevvolabs-content-update-monitor'); ?> <span class="zcum-tooltip" data-tooltip="<?php esc_attr_e('Proprietary score: Views + (Clicks x 5) + (Time x 0.1)', 'zevvolabs-content-update-monitor'); ?>"><span class="dashicons dashicons-info"></span></span></th>
-                                <th><?php esc_html_e('Age', 'zevvolabs-content-update-monitor'); ?></th>
                             </tr>
                         </thead>
                         <tbody id="zcum-top-content-body">
@@ -531,18 +529,19 @@ class ZCUM_Analytics_Dashboard {
 
         // Checks for Time and Health (Skip if forced)
         if (!$force_popup) {
-            // 2. Check time (90 days)
             $install_date = (int) get_option('zcum_install_date', time());
-            if ((time() - $install_date) < (90 * DAY_IN_SECONDS)) {
-                return;
-            }
+            $days_installed = (time() - $install_date) / DAY_IN_SECONDS;
 
-            // 3. Smart Check: Content Health
             $engine = new ZCUM_Analytics_Engine();
             $health_score = $engine->get_health_score();
-            
-            // Only show if user is "Happy" (> 50% fresh content)
-            if ($health_score <= 50) {
+
+            // Power user fast-track: >80% fresh content after just 45 days
+            $is_power_user = $days_installed >= 45 && $health_score > 80;
+
+            // Standard path: >50% fresh content after 90 days
+            $is_standard = $days_installed >= 90 && $health_score > 50;
+
+            if (!$is_power_user && !$is_standard) {
                 return;
             }
         }

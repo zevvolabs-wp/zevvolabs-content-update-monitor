@@ -85,10 +85,12 @@
         transform: scale(0.95);
         box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.7);
     }
+
     70% {
         transform: scale(1);
         box-shadow: 0 0 0 6px rgba(16, 185, 129, 0);
     }
+
     100% {
         transform: scale(0.95);
         box-shadow: 0 0 0 0 rgba(16, 185, 129, 0);
@@ -234,6 +236,24 @@ canvas {
     font-weight: 600;
     font-size: 12px;
 }
+
+/* Combined Impressions / Views / Age cell */
+.zcum-combined-cell {
+    display: flex;
+    align-items: baseline;
+    gap: 4px;
+    line-height: 1.6;
+}
+
+.zcum-combined-label {
+    font-size: 11px;
+    font-weight: 600;
+    color: #94a3b8;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    white-space: nowrap;
+}
+
 
 /* Monitoring Section Styles */
 .zcum-monitor-section {
@@ -402,33 +422,35 @@ canvas {
     background-color: white;
     transition: .3s;
     border-radius: 50%;
-    box-shadow: 0 1px 2px rgba(0,0,0,0.15);
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.15);
 }
 
-input:checked + .zcum-slider {
+input:checked+.zcum-slider {
     background-color: #6366f1;
 }
 
-input:focus + .zcum-slider {
+input:focus+.zcum-slider {
     box-shadow: 0 0 1px #6366f1;
 }
 
-input:checked + .zcum-slider:before {
+input:checked+.zcum-slider:before {
     transform: translateX(20px);
 }
 
 /* Styled Inputs */
-.zcum-input, .zcum-textarea {
+.zcum-input,
+.zcum-textarea {
     width: 100%;
     padding: 10px 12px;
     border: 1px solid #cbd5e1;
     border-radius: 6px;
     font-size: 14px;
     transition: border-color 0.2s, box-shadow 0.2s;
-    box-shadow: 0 1px 2px rgba(0,0,0,0.05) inset;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05) inset;
 }
 
-.zcum-input:focus, .zcum-textarea:focus {
+.zcum-input:focus,
+.zcum-textarea:focus {
     border-color: #6366f1;
     box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.1);
     outline: none;
@@ -467,14 +489,14 @@ input:checked + .zcum-slider:before {
     transition: all 0.2s;
 }
 
-.zcum-checkbox-pill input:checked + label {
+.zcum-checkbox-pill input:checked+label {
     background-color: #e0e7ff;
     border-color: #6366f1;
     color: #4338ca;
     box-shadow: 0 1px 3px rgba(99, 102, 241, 0.1);
 }
 
-.zcum-checkbox-pill input:focus + label {
+.zcum-checkbox-pill input:focus+label {
     box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.15);
 }
 
@@ -485,7 +507,7 @@ input:checked + .zcum-slider:before {
     background: #fff;
     padding: 15px 25px;
     border-radius: 50px;
-    box-shadow: 0 4px 20px rgba(0,0,0,0.15);
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
     display: flex;
     justify-content: flex-end;
     align-items: center;
