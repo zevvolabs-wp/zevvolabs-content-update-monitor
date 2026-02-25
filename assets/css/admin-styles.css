@@ -5,22 +5,26 @@
 
 /* Age Category Colors - WCAG AA Compliant */
 .zcum-age-fresh {
-    color: #2E7D32; /* Darker green for better contrast */
+    color: #2E7D32;
+    /* Darker green for better contrast */
     font-weight: 500;
 }
 
 .zcum-age-aging {
-    color: #B8860B; /* Darker yellow for better contrast */
+    color: #B8860B;
+    /* Darker yellow for better contrast */
     font-weight: 500;
 }
 
 .zcum-age-stale {
-    color: #E65100; /* Darker orange for better contrast */
+    color: #E65100;
+    /* Darker orange for better contrast */
     font-weight: 600;
 }
 
 .zcum-age-very-stale {
-    color: #C62828; /* Darker red for better contrast */
+    color: #C62828;
+    /* Darker red for better contrast */
     font-weight: 700;
 }
 
@@ -164,6 +168,18 @@
     width: 120px;
 }
 
+.column-zcum_views,
+.column-zcum_score {
+    width: 70px;
+    text-align: center;
+}
+
+th.column-zcum_views a,
+th.column-zcum_score a {
+    display: flex;
+    justify-content: center;
+}
+
 .column-content_age span {
     display: inline-block;
     padding: 3px 8px;
@@ -178,17 +194,17 @@
         color: #1B5E20;
         font-weight: 600;
     }
-    
+
     .zcum-age-aging {
         color: #8B6914;
         font-weight: 600;
     }
-    
+
     .zcum-age-stale {
         color: #BF360C;
         font-weight: 700;
     }
-    
+
     .zcum-age-very-stale {
         color: #B71C1C;
         font-weight: 800;
@@ -205,26 +221,27 @@
 /* Responsive */
 @media screen and (max-width: 782px) {
     .column-content_age {
-        display: none; /* Hide on mobile - Screen Options still works */
+        display: none;
+        /* Hide on mobile - Screen Options still works */
     }
-    
+
     .zcum-post-list li {
         padding: 6px 0;
     }
-    
+
     .zcum-age-text {
         font-size: 0.85em;
     }
-    
+
     .zcum-stats {
         flex-direction: column;
         gap: 10px;
     }
-    
+
     .zcum-legend {
         font-size: 11px;
     }
-    
+
     .zcum-action-buttons .button {
         display: block;
         width: 100%;
