@@ -1,6 +1,6 @@
 === Content Freshness Monitor ===
 Contributors: zevvolabs
-Tags: content freshness, content audit, seo analytics, update monitor, stale content, stale content finder, content audit wordpress, seo freshness check
+Tags: content audit, seo analytics, content freshness, update monitor, stale content
 Requires at least: 5.8
 Tested up to: 6.9
 Requires PHP: 7.4
@@ -9,83 +9,83 @@ License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 Donate link: https://ko-fi.com/zevvolabs
 
-Stop content decay and boost SEO rankings. Automatically find stale posts, track content age, and measure user engagement with one powerful dashboard.
+Stop content decay and boost WordPress SEO rankings. Automatically audit your site, find stale posts, and track engagement with one powerful dashboard.
 
 == Description ==
 
 > **"Freshness is a Query Dependent Ranking Factor." - Google**
 
-Are you losing traffic to **Content Decay**? Search engines love fresh content, but keeping track of hundreds of old posts is impossible manually. 
+Are you losing organic traffic to **Content Decay**? Search engines like Google prioritize fresh, continuously updated content. However, manually tracking the age and performance of hundreds of blog posts is practically impossible. 
 
-**Content Freshness Monitor** is the ultimate "set it and forget it" tool for serious bloggers, SEOs, and content marketers. We turn your WordPress dashboard into a **Content Audit Command Center**.
+**Content Freshness Monitor** is the ultimate "set it and forget it" WordPress SEO tool for serious bloggers, niche site owners, agencies, and content marketers. We turn your WordPress dashboard into a comprehensive **Content Audit Command Center**.
 
-Instantly spot which posts are hurting your rankings and know exactly what to update next.
+Stop guessing why your SEO rankings dropped. Instantly spot which old, stale posts are hurting your search visibility and know exactly what content to update next to regain lost traffic.
 
-### 🚀 Why You Need This Plugin
-*   **Stop Traffic Leaks**: Identify "Stale" and "Very Stale" content before it drops off Google page 1.
-*   **Boost Engagement**: Fresh content keeps users on site longer. We prove it with built-in engagement tracking.
-*   **Save Hours**: No more manually checking dates. See the health of your entire site in seconds.
-*   **Data-Driven Decisions**: Don't guess. Use our "Engagement Score" to prioritize high-value updates.
+### 🚀 Why You Need This WordPress Content Audit Plugin
+*   **Stop SEO Traffic Leaks**: Automatically identify "Stale" and "Very Stale" content before it drops off Google page one.
+*   **Boost User Engagement**: Fresh, relevant content keeps visitors on your site longer. Track real metrics with our built-in engagement dashboard.
+*   **Save Hours on Manual Audits**: Stop checking publish dates in spreadsheets. See the SEO health of your entire WordPress website in seconds.
+*   **Data-Driven SEO Decisions**: Use our proprietary "Engagement Score" to prioritize high-value content updates that drive real revenue.
 
-### 🔥 Key Features
+### 🔥 Key Features to Grow Your Traffic
 
 #### 1. Smart Content Age Monitoring
-*   **Visual Color-Coded Dashboard**: See your content health at a glance.
+*   **Visual Color-Coded Dashboard**: See your content health at a glance to plan your content calendar.
     *   🟢 **Fresh (0-6 months)**: SEO Safe.
     *   🟡 **Aging (6-12 months)**: Watch list.
     *   🟠 **Stale (1-2 years)**: Needs Attention.
     *   🔴 **Very Stale (2+ years)**: **Urgent Update Needed!**
-*   **Automatic Tracking**: Runs silently in the background. Updates status automatically when you edit a post.
+*   **Automatic Background Tracking**: Runs silently. Automatically resets a post's status to "Fresh" the moment you edit and update it.
 
-#### 2. Built-in SEO Analytics
-Don't just update *old* posts; update *important* ones. Our privacy-focused analytics engine tracks:
-*   **Real User Engagement**: See which posts actually get read, not just clicked.
-*   **Time on Page**: Identify thin content that causes high bounce rates.
-*   **Click Tracking**: Monitor internal link performance.
-*   **Engagement Score**: A proprietary metric combining views, clicks, and reading time to find your best content.
+#### 2. Built-in SEO Analytics & Engagement Tracking
+Don't just update *old* posts; update *important* posts. Our lightweight, privacy-focused analytics engine tracks:
+*   **Real User Engagement**: See which posts are actually being read, not just clicked.
+*   **Time on Page / Dwell Time**: Identify thin content that causes high bounce rates and hurts SEO.
+*   **Internal Click Tracking**: Monitor how well your internal links are performing.
+*   **Proprietary Engagement Score**: A smart metric combining pageviews, clicks, and reading time to highlight your true top-performing content.
 
-#### 3. Workflow Integrations
-*   **Admin Columns**: Sort your "All Posts" list by Age or Engagement Score.
-*   **Dashboard Widget**: Your top 25 "Update Candidates" right on login.
-*   **CSV Export**: Download full audit reports for client presentations or team meetings.
-*   **Filterable Reports**: Slice data by Post Type (Posts, Pages, Custom Types) or Date Range.
+#### 3. Seamless WordPress Workflow Integrations
+*   **Admin Columns**: Sort your standard "All Posts" list by Content Age or Engagement Score.
+*   **Dashboard Widget**: Get your top 25 "Update Candidates" displayed right on your main admin screen upon login.
+*   **CSV Data Export**: Download full SEO content audit reports for client presentations, team meetings, or spreadsheet analysis.
+*   **Filterable Reports**: Slice and analyze data by Post Type (Posts, Pages, WooCommerce Products, Custom Post Types) or specific Date Ranges.
 
 ### 🏆 Perfect For:
-*   **Content Marketers**: Manage your editorial calendar more effectively.
-*   **SEO Agencies**: Offer "Content Audit" services to clients with zero manual work.
-*   **Niche Site Owners**: Revive old affiliate posts to boost revenue.
-*   **News & Magazines**: Keep evergreen content relevant.
+*   **Content Marketers & Bloggers**: Manage your editorial and update calendar much more effectively.
+*   **SEO Agencies**: Offer instant "Content Audit" services to clients with zero manual data entry.
+*   **Niche Site & Affiliate Owners**: Quickly revive your oldest affiliate posts to maintain high rankings and boost revenue.
+*   **News & Magazine Sites**: Ensure evergreen content remains highly relevant to readers.
 
-### 🔐 Privacy & Performance First
-*   **Role-Based Exclusion**: Don't skew your data. Easily exclude Administrators, Editors, or any other user role from being tracked.
-*   **Total Data Control**: One-click "Reset Data" button to instantly wipe all analytics records for testing or privacy compliance.
-*   **No Bloat**: Optimized database tables ensure your site stays fast.
-*   **GDPR Friendly**: Optional IP anonymization and "Do Not Track" support.
-*   **Zero 3rd Party Data**: All analytics data stays on YOUR server. We don't see anything.
+### 🔐 Privacy-First & High Performance
+*   **Role-Based Exclusion**: Keep your analytics accurate. Easily exclude Administrators, Editors, or any specific user role from being tracked.
+*   **Total Data Control**: One-click "Reset Data" button completely wipes all analytics records for testing or strict privacy compliance.
+*   **Zero Bloat for Speed**: Heavily optimized database tables ensure your site stays lightning fast. We don't slow down WordPress.
+*   **100% GDPR Friendly**: Built-in options for IP anonymization and "Do Not Track" browser support.
+*   **No 3rd Party Data Selling**: All analytics data stays securely on YOUR own server. We have zero access to your traffic data.
 
 == Installation ==
 
 1.  **Install**: Go to Plugins > Add New > Search for "Content Freshness Monitor".
-2.  **Activate**: Click Activate.
-3.  **Done!**: Check your Dashboard. The "Oldest Content" widget is already working.
-4.  *(Optional)*: Go to **Content Insights > Settings** to tweak monitoring rules.
+2.  **Activate**: Click Activate to enable the plugin.
+3.  **Done!**: Check your main WordPress Dashboard. The "Need Updates" widget is already analyzing your content.
+4.  *(Optional)*: Go to **Content Insights > Settings** to customize your monitoring rules, tracked post types, and privacy settings.
 
 == Frequently Asked Questions ==
 
-= Will this slow down my site? =
-**No.** We use a separate, lightweight database table for analytics and run age calculations via background Cron jobs. Your frontend load times remain lightning fast.
+= Will this plugin slow down my WordPress site? =
+**No.** We built this with performance in mind. We use a separate, ultra-lightweight database table specifically for analytics. All heavy age calculations run via optimized, background Cron jobs. Your frontend page load times and Core Web Vitals remain completely unaffected.
 
-= How does this improve Google rankings? =
-Google's "Freshness Algorithm" prioritizes up-to-date content. By identifying and updating stale posts, you signal to search engines that your site is active and relevant, often leading to ranking boosts.
+= How does finding stale content improve my Google rankings? =
+Google's "Freshness Algorithm" heavily prioritizes up-to-date, relevant content. By continuously identifying and updating your stale posts, you signal to search engines that your website is actively maintained, which often leads directly to ranking boosts and higher organic traffic.
 
-= Can I track Custom Post Types? =
-**Yes!** Go to the Settings page and select any registered public post type (e.g., Products, Portfolio, Events) to start monitoring them immediately.
+= Can I track WooCommerce Products or Custom Post Types? =
+**Yes!** Simply go to the plugin's Settings page. You can select any registered public post type (e.g., WooCommerce Products, Job Listings, Portfolio items, Events) to start auditing and monitoring them immediately.
 
-= Is the analytics data compliant with GDPR? =
-Yes. We include options to anonymize IP addresses and exclude specific user roles (like Admins) from tracking. You own your data completely.
+= Is the built-in analytics block compliant with GDPR / CCPA? =
+Yes. We include simple toggle options to anonymize visitor IP addresses and exclude specific user roles (like Admins and Editors) from tracking. Most importantly, you own your data 100%—no third-party cloud services are used.
 
-= Can I export the data? =
-Yes. You can export a full CSV report of your content's age and performance metrics directly from the "Content Insights" dashboard.
+= Can I export my content audit data? =
+Yes. You can export a comprehensive CSV report containing all your content age statuses and performance metrics directly from the "Content Insights" dashboard to use in Excel or Google Sheets.
 
 == Screenshots ==
 
