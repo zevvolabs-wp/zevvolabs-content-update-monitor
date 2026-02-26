@@ -516,6 +516,8 @@ input:checked+.zcum-slider:before {
     z-index: 99;
     max-width: 600px;
     margin-left: auto;
+    /* Keep clear of the floating FAB button (56px + 28px gap + safety) */
+    margin-right: 100px;
     border: 1px solid #e2e8f0;
 }
 

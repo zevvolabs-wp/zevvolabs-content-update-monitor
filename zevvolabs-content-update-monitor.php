@@ -3,7 +3,7 @@
  * Plugin Name:       Content Freshness Monitor
  * Plugin URI:        https://wordpress.org/plugins/zevvolabs-content-update-monitor/
  * Description:       Monitor content age and track outdated posts needing updates. Dashboard widget shows oldest content with color-coded indicators.
- * Version:           1.0.1
+ * Version:           1.0.2
  * Requires at least: 5.8
  * Requires PHP:      7.4
  * Author:            zevvolabs
@@ -76,6 +76,7 @@ require_once ZCUM_PLUGIN_DIR . 'includes/class-analytics-engine.php';
 require_once ZCUM_PLUGIN_DIR . 'includes/class-tracker-endpoint.php';
 require_once ZCUM_PLUGIN_DIR . 'includes/class-analytics-dashboard.php';
 require_once ZCUM_PLUGIN_DIR . 'includes/class-settings.php';
+require_once ZCUM_PLUGIN_DIR . 'includes/class-feedback-button.php';
 
 // Initialize classes
 new ZCUM_Age_Calculator();
@@ -85,6 +86,7 @@ new ZCUM_Analytics_Engine();
 new ZCUM_Tracker_Endpoint();
 new ZCUM_Analytics_Dashboard();
 new ZCUM_Settings();
+new ZCUM_Feedback_Button();
 
 // Activation hook
 register_activation_hook(__FILE__, 'zcum_activate');

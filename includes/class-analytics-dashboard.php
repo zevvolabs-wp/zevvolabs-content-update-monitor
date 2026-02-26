@@ -297,7 +297,11 @@ class ZCUM_Analytics_Dashboard {
             </div>
         </div>
         <?php
-        self::render_feedback_popup();
+        // The floating button class renders the popup globally; skip here to avoid duplication.
+        global $zcum_popup_rendered;
+        if ( ! $zcum_popup_rendered ) {
+            self::render_feedback_popup();
+        }
     }
 
     /**
@@ -510,47 +514,57 @@ class ZCUM_Analytics_Dashboard {
     }
 
     /**
+     * Determine if the feedback popup should automatically show.
+     * 
+     * @since 1.0.2
+     * @return bool
+     */
+    public static function should_auto_show_popup() {
+        $force_popup      = apply_filters('zcum_force_feedback_popup', false);
+        $ignore_dismissal = apply_filters('zcum_ignore_feedback_dismissal', false);
+
+        // 1. Check if forced (bypasses everything)
+        if ($force_popup) {
+            return true;
+        }
+
+        // 2. Check if already dismissed (unless ignored)
+        if (!$ignore_dismissal && get_option('zcum_feedback_dismissed', false)) {
+            return false;
+        }
+
+        // 3. Checks for Time and Health
+        $install_date = (int) get_option('zcum_install_date', time());
+        $days_installed = (time() - $install_date) / DAY_IN_SECONDS;
+
+        $engine = new ZCUM_Analytics_Engine();
+        $health_score = $engine->get_health_score();
+
+        // Power user fast-track: >80% fresh content after just 45 days
+        $is_power_user = $days_installed >= 45 && $health_score > 80;
+
+        // Standard path: >50% fresh content after 90 days
+        $is_standard = $days_installed >= 90 && $health_score > 50;
+
+        return ($is_power_user || $is_standard);
+    }
+
+    /**
      * Render the Smart Feedback Popup
      * 
      * @since 1.0.2
      */
     public static function render_feedback_popup() {
-        // Filters for dev/testing
-        $force_popup      = apply_filters('zcum_force_feedback_popup', false);
-        $ignore_dismissal = apply_filters('zcum_ignore_feedback_dismissal', false);
-
-        // 1. Check if already dismissed
-        // Skip check if forced OR specifically ignored
-        if (!$force_popup && !$ignore_dismissal) {
-             if (get_option('zcum_feedback_dismissed', false)) {
-                return;
-            }
-        }
-
-        // Checks for Time and Health (Skip if forced)
-        if (!$force_popup) {
-            $install_date = (int) get_option('zcum_install_date', time());
-            $days_installed = (time() - $install_date) / DAY_IN_SECONDS;
-
-            $engine = new ZCUM_Analytics_Engine();
-            $health_score = $engine->get_health_score();
-
-            // Power user fast-track: >80% fresh content after just 45 days
-            $is_power_user = $days_installed >= 45 && $health_score > 80;
-
-            // Standard path: >50% fresh content after 90 days
-            $is_standard = $days_installed >= 90 && $health_score > 50;
-
-            if (!$is_power_user && !$is_standard) {
-                return;
-            }
+        if (!self::should_auto_show_popup()) {
+            return;
         }
 
         // Enqueue assets for popup
         wp_enqueue_style('zcum-feedback', ZCUM_PLUGIN_URL . 'assets/css/admin-feedback.css', array(), ZCUM_VERSION);
         wp_enqueue_script('zcum-feedback', ZCUM_PLUGIN_URL . 'assets/js/admin-feedback.js', array('jquery'), ZCUM_VERSION, true);
         wp_localize_script('zcum-feedback', 'zcumFeedback', array(
-            'nonce' => wp_create_nonce('zcum_analytics_nonce')
+            'nonce'    => wp_create_nonce('zcum_analytics_nonce'),
+            'autoShow' => true, // Time-gated popup: trigger the 2s auto-show timer.
         ));
         
         $review_url = 'https://wordpress.org/support/plugin/zevvolabs-content-update-monitor/reviews/#new-post';

@@ -9,10 +9,13 @@ jQuery(document).ready(function ($) {
         return;
     }
 
-    // Show popup after a delay
-    setTimeout(function () {
-        $popup.fadeIn();
-    }, 2000);
+    // Auto-show after a delay — but only when the floating button is NOT
+    // in control (i.e. the time-gated popup, not the FAB-triggered popup).
+    if (typeof zcumFeedback !== 'undefined' && zcumFeedback.autoShow === true) {
+        setTimeout(function () {
+            $popup.fadeIn();
+        }, 2000);
+    }
 
     // --- NAVIGATION HANDLERS ---
 

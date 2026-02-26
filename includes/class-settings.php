@@ -186,6 +186,26 @@ class ZCUM_Settings {
             'zcum_analytics_section',
             array('label_for' => 'enable_time_tracking', 'description' => __('Track how much time users spend on each page.', 'zevvolabs-content-update-monitor'))
         );
+
+        add_settings_section(
+            'zcum_interface_section',
+            __('Interface', 'zevvolabs-content-update-monitor'),
+            null,
+            'zcum-settings'
+        );
+
+        add_settings_field(
+            'show_feedback_button',
+            __('Floating Feedback Button', 'zevvolabs-content-update-monitor'),
+            array($this, 'render_toggle_option_field'),
+            'zcum-settings',
+            'zcum_interface_section',
+            array(
+                'id'          => 'show_feedback_button',
+                'title'       => __('Show Floating Feedback Button', 'zevvolabs-content-update-monitor'),
+                'description' => __('Show a floating button on Content Freshness Monitor pages so you can send feedback or feature requests to the plugin team at any time.', 'zevvolabs-content-update-monitor'),
+            )
+        );
     }
 
     /**
@@ -354,6 +374,19 @@ class ZCUM_Settings {
                         </div>
                     </div>
 
+                    <!-- Card 4: Interface -->
+                    <div class="zcum-settings-card">
+                        <div class="zcum-card-header">
+                            <span class="dashicons dashicons-admin-appearance"></span>
+                            <h2><?php esc_html_e('Interface', 'zevvolabs-content-update-monitor'); ?></h2>
+                        </div>
+                        <div class="zcum-card-body">
+                             <?php
+                             $this->render_toggle_option('show_feedback_button', __('Show Floating Feedback Button', 'zevvolabs-content-update-monitor'), __('Show a floating button on Content Freshness Monitor pages so you can send feedback or feature requests to the plugin team at any time.', 'zevvolabs-content-update-monitor'));
+                             ?>
+                        </div>
+                    </div>
+
                 </div>
 
                 <div class="zcum-save-bar">
@@ -364,7 +397,9 @@ class ZCUM_Settings {
             </form>
         </div>
         <?php
-        if (class_exists('ZCUM_Analytics_Dashboard')) {
+        // The floating button class renders the popup globally; skip here to avoid duplication.
+        global $zcum_popup_rendered;
+        if (!$zcum_popup_rendered && class_exists('ZCUM_Analytics_Dashboard')) {
             ZCUM_Analytics_Dashboard::render_feedback_popup();
         }
     }
@@ -372,13 +407,27 @@ class ZCUM_Settings {
     /**
      * Helper to render a toggle switch option
      */
+    /**
+     * Adapter: render_toggle_option_field() bridges the settings_fields API
+     * (which passes an $args array) to the private render_toggle_option().
+     *
+     * @param array $args Field arguments containing 'id', 'title', 'description'.
+     */
+    public function render_toggle_option_field($args) {
+        $this->render_toggle_option(
+            $args['id'],
+            $args['title'],
+            $args['description']
+        );
+    }
+
     private function render_toggle_option($id, $title, $description) {
         $options = get_option($this->option_name);
         $value = isset($options[$id]) ? $options[$id] : 0; // Default to 0/False if not set, unless logic dictates otherwise
         
         // Handle defaults for specific fields that should be true by default
         if (!isset($options[$id])) {
-            $defaults = array('enable_analytics' => 1, 'enable_click_tracking' => 1, 'enable_time_tracking' => 1);
+            $defaults = array('enable_analytics' => 1, 'enable_click_tracking' => 1, 'enable_time_tracking' => 1, 'show_feedback_button' => 1);
             if (isset($defaults[$id])) {
                 $value = 1;
             }
@@ -427,13 +476,29 @@ class ZCUM_Settings {
      * @return array
      */
     public function sanitize_settings($input) {
-        // Basic sanitization not handled by register_setting automatically
+        // Boolean (checkbox) fields. Unchecked checkboxes are NOT sent in POST,
+        // so we must explicitly save them as 0 when missing — otherwise
+        // ZCUM_Settings::get() falls back to its default (1) and the toggle
+        // can never be turned off.
+        $boolean_fields = array(
+            'enable_analytics',
+            'anonymize_ip',
+            'respect_dnt',
+            'disable_logged_in_tracking',
+            'enable_click_tracking',
+            'enable_time_tracking',
+            'show_feedback_button',
+        );
+        foreach ($boolean_fields as $field) {
+            $input[$field] = isset($input[$field]) ? 1 : 0;
+        }
+
+        // Text / textarea sanitization.
         if (isset($input['ip_blacklist'])) {
             $input['ip_blacklist'] = sanitize_textarea_field($input['ip_blacklist']);
         }
-        
-        // Sanitize array items if needed
-        // post_types and exclude_roles are usually safe as they come from checkboxes but good to be sure
+
+        // Array fields (multi-checkboxes).
         if (isset($input['post_types']) && is_array($input['post_types'])) {
             $input['post_types'] = array_map('sanitize_key', $input['post_types']);
         } else {
@@ -445,7 +510,7 @@ class ZCUM_Settings {
         } else {
             $input['exclude_roles'] = array();
         }
-        
+
         return $input;
     }
 }
