@@ -47,13 +47,17 @@ class ZCUM_List_Table {
      * @return array Modified columns
      */
     public function add_column($columns) {
-        $new_columns = array();
-        
+        $new_columns  = array();
+        $screen       = get_current_screen();
+        $is_product   = $screen && $screen->post_type === 'product';
+
         foreach ($columns as $key => $value) {
             if ($key === 'date') {
                 $new_columns['content_age'] = __('Age', 'zevvolabs-content-update-monitor');
-                $new_columns['zcum_views']  = __('Views', 'zevvolabs-content-update-monitor');
-                $new_columns['zcum_score']  = __('Engagement', 'zevvolabs-content-update-monitor');
+                if (!$is_product) {
+                    $new_columns['zcum_views'] = __('Views', 'zevvolabs-content-update-monitor');
+                    $new_columns['zcum_score'] = __('Engagement', 'zevvolabs-content-update-monitor');
+                }
             }
             $new_columns[$key] = $value;
         }

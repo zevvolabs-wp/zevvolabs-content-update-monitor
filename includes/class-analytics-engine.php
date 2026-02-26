@@ -358,6 +358,37 @@ class ZCUM_Analytics_Engine {
     }
 
     /**
+     * Get health score (0-100) based on content freshness.
+     * Used for determining if we should ask for feedback.
+     * 
+     * @return float Score (0-100)
+     * @since 1.0.2
+     */
+    public function get_health_score() {
+        // Use existing stats cache (defaults to 30 days) to avoid new DB queries
+        $stats = $this->get_stats(array('days' => 30));
+        
+        // $stats['health'] = [fresh, aging, stale, very_stale]
+        $fresh      = isset($stats['health'][0]) ? (int)$stats['health'][0] : 0;
+        $aging      = isset($stats['health'][1]) ? (int)$stats['health'][1] : 0;
+        $stale      = isset($stats['health'][2]) ? (int)$stats['health'][2] : 0;
+        $very_stale = isset($stats['health'][3]) ? (int)$stats['health'][3] : 0;
+        
+        $total = $fresh + $aging + $stale + $very_stale;
+        
+        if ($total === 0) {
+            return 100.0; // Benefit of the doubt for new installs
+        }
+
+        // Formula: Fresh (100%), Aging (50%), Stale/Very Stale (0%)
+        // Score = ( (Fresh * 1) + (Aging * 0.5) ) / Total
+        $raw_score = (($fresh * 1.0) + ($aging * 0.5));
+        $percentage = ($raw_score / $total) * 100;
+        
+        return round($percentage, 2);
+    }
+
+    /**
      * Get top content based on views/score
      */
     /**

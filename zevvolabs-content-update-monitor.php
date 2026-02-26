@@ -3,7 +3,7 @@
  * Plugin Name:       Content Freshness Monitor
  * Plugin URI:        https://wordpress.org/plugins/zevvolabs-content-update-monitor/
  * Description:       Monitor content age and track outdated posts needing updates. Dashboard widget shows oldest content with color-coded indicators.
- * Version:           1.0.1
+ * Version:           1.0.2
  * Requires at least: 5.8
  * Requires PHP:      7.4
  * Author:            zevvolabs
@@ -41,7 +41,7 @@ function zcum_wp_version_notice() {
 }
 
 // Define constants
-define('ZCUM_VERSION', '1.0.1');
+define('ZCUM_VERSION', '1.0.2');
 define('ZCUM_PLUGIN_DIR', plugin_dir_path(__FILE__));
 define('ZCUM_PLUGIN_URL', plugin_dir_url(__FILE__));
 
@@ -76,6 +76,7 @@ require_once ZCUM_PLUGIN_DIR . 'includes/class-analytics-engine.php';
 require_once ZCUM_PLUGIN_DIR . 'includes/class-tracker-endpoint.php';
 require_once ZCUM_PLUGIN_DIR . 'includes/class-analytics-dashboard.php';
 require_once ZCUM_PLUGIN_DIR . 'includes/class-settings.php';
+require_once ZCUM_PLUGIN_DIR . 'includes/class-feedback-button.php';
 
 // Initialize classes
 new ZCUM_Age_Calculator();
@@ -85,6 +86,7 @@ new ZCUM_Analytics_Engine();
 new ZCUM_Tracker_Endpoint();
 new ZCUM_Analytics_Dashboard();
 new ZCUM_Settings();
+new ZCUM_Feedback_Button();
 
 // Activation hook
 register_activation_hook(__FILE__, 'zcum_activate');
@@ -114,8 +116,13 @@ function zcum_activate() {
             wp_schedule_event(time(), 'daily', 'zcum_cleanup_analytics');
         }
     }
+    
+    // 4. Set install date if not present (for feedback system)
+    if (false === get_option('zcum_install_date')) {
+        add_option('zcum_install_date', time());
+    }
 
-    // 4. Flush rewrite rules for REST API
+    // 5. Flush rewrite rules for REST API
     // This fixes "rest_no_route" errors immediately upon activation
     // We do NOT need to register routes here, just flushing is enough to ensure wp-json works
     flush_rewrite_rules();
@@ -139,6 +146,11 @@ function zcum_check_version() {
     if ($installed_version !== ZCUM_VERSION) {
         // Run activation logic (handles table creation, rewrite flush)
         zcum_activate();
+        
+        // Ensure install date is set for upgraders (backfill)
+        if (false === get_option('zcum_install_date')) {
+             update_option('zcum_install_date', time());
+        }
         
         // Update version in DB
         update_option('zcum_version', ZCUM_VERSION);
