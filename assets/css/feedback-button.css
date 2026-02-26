@@ -1,0 +1,154 @@
+/**
+ * Floating Feedback Button Styles
+ *
+ * @package ZevvolabsContentUpdateMonitor
+ * @since   1.0.2
+ */
+
+/* =========================================================
+   Floating Bubble Button
+   ========================================================= */
+
+.zcum-fab-wrap {
+    position: fixed;
+    bottom: 28px;
+    right: 28px;
+    z-index: 99990;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+/* Tooltip label */
+.zcum-fab-tooltip {
+    background: #1d2327;
+    color: #fff;
+    font-size: 12px;
+    font-weight: 500;
+    padding: 5px 10px;
+    border-radius: 4px;
+    white-space: nowrap;
+    margin-bottom: 10px;
+    opacity: 0;
+    transform: translateY(6px);
+    transition: opacity 0.22s ease, transform 0.22s ease;
+    pointer-events: none;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
+}
+
+.zcum-fab-tooltip::after {
+    content: "";
+    position: absolute;
+    top: 100%;
+    left: 50%;
+    transform: translateX(-50%);
+    border: 5px solid transparent;
+    border-top-color: #1d2327;
+}
+
+/* Pulse ring (behind the button) */
+.zcum-fab-pulse {
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    background: rgba(22, 101, 52, 0.4);
+    animation: zcumFabPulse 2.8s ease-out infinite;
+    pointer-events: none;
+}
+
+/* The button itself */
+#zcum-fab-btn {
+    position: relative;
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    background: linear-gradient(145deg, #166534, #15803d);
+    border: none;
+    cursor: pointer;
+    box-shadow: 0 4px 16px rgba(22, 101, 52, 0.55), 0 2px 6px rgba(0, 0, 0, 0.2);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1),
+        box-shadow 0.2s ease;
+    outline: none;
+    padding: 0;
+}
+
+#zcum-fab-btn .dashicons {
+    color: #fff;
+    font-size: 26px;
+    width: 26px;
+    height: 26px;
+    line-height: 1;
+    transition: transform 0.2s ease;
+}
+
+/* Hover / focus states */
+.zcum-fab-wrap:hover .zcum-fab-tooltip,
+#zcum-fab-btn:focus+.zcum-fab-tooltip {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+.zcum-fab-wrap:hover #zcum-fab-btn,
+#zcum-fab-btn:focus {
+    transform: scale(1.12);
+    box-shadow: 0 8px 24px rgba(22, 101, 52, 0.65), 0 4px 10px rgba(0, 0, 0, 0.25);
+}
+
+.zcum-fab-wrap:hover #zcum-fab-btn .dashicons {
+    transform: rotate(-8deg) scale(1.1);
+}
+
+/* Active press */
+#zcum-fab-btn:active {
+    transform: scale(0.96);
+}
+
+/* Pulse animation */
+@keyframes zcumFabPulse {
+    0% {
+        transform: scale(1);
+        opacity: 0.6;
+    }
+
+    70% {
+        transform: scale(1.55);
+        opacity: 0;
+    }
+
+    100% {
+        transform: scale(1.55);
+        opacity: 0;
+    }
+}
+
+/* =========================================================
+   Responsive
+   ========================================================= */
+
+@media screen and (max-width: 782px) {
+    .zcum-fab-wrap {
+        bottom: 18px;
+        right: 18px;
+    }
+
+    #zcum-fab-btn {
+        width: 48px;
+        height: 48px;
+    }
+
+    #zcum-fab-btn .dashicons {
+        font-size: 22px;
+        width: 22px;
+        height: 22px;
+    }
+}
+
+@media screen and (max-width: 480px) {
+    .zcum-fab-wrap {
+        display: none;
+    }
+}

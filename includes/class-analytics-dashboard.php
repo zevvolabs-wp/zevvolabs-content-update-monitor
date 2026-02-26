@@ -28,6 +28,8 @@ class ZCUM_Analytics_Dashboard {
         add_action('wp_ajax_zcum_export_csv', array($this, 'handle_csv_export'));
         add_action('wp_ajax_zcum_get_stats', array($this, 'ajax_get_stats'));
         add_action('wp_ajax_zcum_reset_data', array($this, 'handle_reset_data'));
+        add_action('wp_ajax_zcum_dismiss_feedback', array($this, 'handle_dismiss_feedback'));
+        add_action('wp_ajax_zcum_submit_feedback', array($this, 'handle_submit_feedback'));
     }
 
     /**
@@ -281,12 +283,10 @@ class ZCUM_Analytics_Dashboard {
                         <thead>
                             <tr>
                                 <th><?php esc_html_e('Content Title', 'zevvolabs-content-update-monitor'); ?></th>
-                                <th><?php esc_html_e('Impressions', 'zevvolabs-content-update-monitor'); ?> <span class="zcum-tooltip" data-tooltip="<?php esc_attr_e('Total number of times this page was viewed.', 'zevvolabs-content-update-monitor'); ?>"><span class="dashicons dashicons-info"></span></span></th>
-                                <th><?php esc_html_e('Unique Views', 'zevvolabs-content-update-monitor'); ?> <span class="zcum-tooltip" data-tooltip="<?php esc_attr_e('Number of distinct visitors (by session ID).', 'zevvolabs-content-update-monitor'); ?>"><span class="dashicons dashicons-info"></span></span></th>
+                                <th><?php esc_html_e('Impressions / Views / Age', 'zevvolabs-content-update-monitor'); ?> <span class="zcum-tooltip" data-tooltip="<?php esc_attr_e('Impressions: total page views. Unique Views: distinct visitors. Age: time since last update.', 'zevvolabs-content-update-monitor'); ?>"><span class="dashicons dashicons-info"></span></span></th>
                                 <th><?php esc_html_e('Clicks', 'zevvolabs-content-update-monitor'); ?> <span class="zcum-tooltip" data-tooltip="<?php esc_attr_e('Total clicks on internal links within this page.', 'zevvolabs-content-update-monitor'); ?>"><span class="dashicons dashicons-info"></span></span></th>
                                 <th><?php esc_html_e('Avg. Time', 'zevvolabs-content-update-monitor'); ?> <span class="zcum-tooltip" data-tooltip="<?php esc_attr_e('Average time spent on page per visit.', 'zevvolabs-content-update-monitor'); ?>"><span class="dashicons dashicons-info"></span></span></th>
                                 <th><?php esc_html_e('Engagement', 'zevvolabs-content-update-monitor'); ?> <span class="zcum-tooltip" data-tooltip="<?php esc_attr_e('Proprietary score: Views + (Clicks x 5) + (Time x 0.1)', 'zevvolabs-content-update-monitor'); ?>"><span class="dashicons dashicons-info"></span></span></th>
-                                <th><?php esc_html_e('Age', 'zevvolabs-content-update-monitor'); ?></th>
                             </tr>
                         </thead>
                         <tbody id="zcum-top-content-body">
@@ -297,6 +297,11 @@ class ZCUM_Analytics_Dashboard {
             </div>
         </div>
         <?php
+        // The floating button class renders the popup globally; skip here to avoid duplication.
+        global $zcum_popup_rendered;
+        if ( ! $zcum_popup_rendered ) {
+            self::render_feedback_popup();
+        }
     }
 
     /**
@@ -434,5 +439,194 @@ class ZCUM_Analytics_Dashboard {
         }
         
         wp_send_json_error('Failed to reset data');
+    }
+
+    /**
+     * Handle feedback dismissal
+     * 
+     * @since 1.0.2
+     */
+    public function handle_dismiss_feedback() {
+        check_ajax_referer('zcum_analytics_nonce', 'nonce');
+        
+        if (!current_user_can('manage_options')) {
+            wp_send_json_error('Unauthorized');
+        }
+
+        update_option('zcum_feedback_dismissed', true);
+        wp_send_json_success();
+    }
+
+    /**
+     * Handle feedback submission (Proxy to Google Forms)
+     * 
+     * @since 1.0.2
+     */
+    public function handle_submit_feedback() {
+        check_ajax_referer('zcum_analytics_nonce', 'nonce');
+        
+        if (!current_user_can('manage_options')) {
+            wp_send_json_error('Unauthorized');
+        }
+
+        $message = isset($_POST['message']) ? sanitize_textarea_field(wp_unslash($_POST['message'])) : '';
+        $email   = isset($_POST['email']) ? sanitize_text_field(wp_unslash($_POST['email'])) : '';
+        
+        if (empty($message)) {
+            wp_send_json_error(__('Message cannot be empty.', 'zevvolabs-content-update-monitor'));
+        }
+
+        // --- CONFIGURATION ---
+        // Replace these with your actual Google Form Action URL and Entry ID
+        // See google-form.txt for instructions
+        $google_form_url = 'https://docs.google.com/forms/d/e/1FAIpQLScZFSfMgdTCb9pE2ZRQCR6jWrIHWuu498BZpK6YKv1CwJt_kA/formResponse'; // Placeholder
+        $entry_id_message = 'entry.540094845'; // Message Field
+        $entry_id_email   = 'entry.1703885511'; // Email Field (Optional)
+        // ---------------------
+
+        $body = array(
+            $entry_id_message => $message,
+        );
+
+        if (!empty($email)) {
+            $body[$entry_id_email] = $email;
+        }
+
+        $response = wp_remote_post($google_form_url, array(
+            'body' => $body,
+            'blocking' => true, // Changed to true for debugging
+            'sslverify' => false,
+        ));
+
+        if (is_wp_error($response)) {
+            wp_send_json_error('WP Error: ' . $response->get_error_message());
+        }
+
+        $code = wp_remote_retrieve_response_code($response);
+        if ($code !== 200) {
+            wp_send_json_error('Google Error: ' . $code);
+        }
+
+        // Mark as dismissed regardless of success (to avoid pestering)
+        update_option('zcum_feedback_dismissed', true);
+        
+        wp_send_json_success(__('Thank you for your feedback!', 'zevvolabs-content-update-monitor'));
+    }
+
+    /**
+     * Determine if the feedback popup should automatically show.
+     * 
+     * @since 1.0.2
+     * @return bool
+     */
+    public static function should_auto_show_popup() {
+        $force_popup      = apply_filters('zcum_force_feedback_popup', false);
+        $ignore_dismissal = apply_filters('zcum_ignore_feedback_dismissal', false);
+
+        // 1. Check if forced (bypasses everything)
+        if ($force_popup) {
+            return true;
+        }
+
+        // 2. Check if already dismissed (unless ignored)
+        if (!$ignore_dismissal && get_option('zcum_feedback_dismissed', false)) {
+            return false;
+        }
+
+        // 3. Checks for Time and Health
+        $install_date = (int) get_option('zcum_install_date', time());
+        $days_installed = (time() - $install_date) / DAY_IN_SECONDS;
+
+        $engine = new ZCUM_Analytics_Engine();
+        $health_score = $engine->get_health_score();
+
+        // Power user fast-track: >80% fresh content after just 45 days
+        $is_power_user = $days_installed >= 45 && $health_score > 80;
+
+        // Standard path: >50% fresh content after 90 days
+        $is_standard = $days_installed >= 90 && $health_score > 50;
+
+        return ($is_power_user || $is_standard);
+    }
+
+    /**
+     * Render the Smart Feedback Popup
+     * 
+     * @since 1.0.2
+     */
+    public static function render_feedback_popup() {
+        if (!self::should_auto_show_popup()) {
+            return;
+        }
+
+        // Enqueue assets for popup
+        wp_enqueue_style('zcum-feedback', ZCUM_PLUGIN_URL . 'assets/css/admin-feedback.css', array(), ZCUM_VERSION);
+        wp_enqueue_script('zcum-feedback', ZCUM_PLUGIN_URL . 'assets/js/admin-feedback.js', array('jquery'), ZCUM_VERSION, true);
+        wp_localize_script('zcum-feedback', 'zcumFeedback', array(
+            'nonce'    => wp_create_nonce('zcum_analytics_nonce'),
+            'autoShow' => true, // Time-gated popup: trigger the 2s auto-show timer.
+        ));
+        
+        $review_url = 'https://wordpress.org/support/plugin/zevvolabs-content-update-monitor/reviews/#new-post';
+        ?>
+        <div id="zcum-feedback-popup" class="zcum-feedback-popup">
+            <button id="zcum-feedback-close" class="zcum-feedback-close" aria-label="<?php esc_attr_e('Close', 'zevvolabs-content-update-monitor'); ?>">
+                <span class="dashicons dashicons-no-alt"></span>
+            </button>
+            
+            <!-- View 1: Question -->
+            <div class="zcum-feedback-step" id="zcum-step-1">
+                <div class="zcum-feedback-header">
+                    <span class="dashicons dashicons-heart zcum-feedback-icon"></span>
+                    <h3 class="zcum-feedback-title"><?php esc_html_e('Quick Question', 'zevvolabs-content-update-monitor'); ?></h3>
+                </div>
+                <p class="zcum-feedback-message">
+                    <?php esc_html_e('You\'ve been keeping your content fresh for a while now! If you find this plugin helpful, would you mind leaving a quick review?', 'zevvolabs-content-update-monitor'); ?>
+                </p>
+                <div class="zcum-feedback-actions">
+                    <a href="<?php echo esc_url($review_url); ?>" target="_blank" id="zcum-feedback-rate" class="zcum-btn-review">
+                        <?php esc_html_e('Sure, no problem', 'zevvolabs-content-update-monitor'); ?>
+                    </a>
+                    <button type="button" id="zcum-feedback-dismiss" class="zcum-btn-dismiss">
+                        <?php esc_html_e('No thanks', 'zevvolabs-content-update-monitor'); ?>
+                    </button>
+                </div>
+                <div class="zcum-feedback-footer">
+                    <button type="button" id="zcum-feedback-suggestion" class="zcum-link-btn">
+                        <?php esc_html_e('I have a suggestion instead', 'zevvolabs-content-update-monitor'); ?>
+                    </button>
+                </div>
+            </div>
+
+            <!-- View 2: Suggestion Form -->
+            <div class="zcum-feedback-step" id="zcum-step-2" style="display:none;">
+                <div class="zcum-feedback-header">
+                    <span class="dashicons dashicons-lightbulb zcum-feedback-icon" style="color:#eab308;"></span>
+                    <h3 class="zcum-feedback-title"><?php esc_html_e('We\'re Listening!', 'zevvolabs-content-update-monitor'); ?></h3>
+                </div>
+                <p class="zcum-feedback-message">
+                    <?php esc_html_e('What feature would make this plugin perfect for you?', 'zevvolabs-content-update-monitor'); ?>
+                </p>
+                <textarea id="zcum-feedback-text" class="zcum-feedback-textarea" rows="3" placeholder="<?php esc_attr_e('Type your idea here...', 'zevvolabs-content-update-monitor'); ?>"></textarea>
+                <input type="email" id="zcum-feedback-email" class="zcum-feedback-input" placeholder="<?php esc_attr_e('Email (Optional)', 'zevvolabs-content-update-monitor'); ?>" style="margin-bottom: 12px; width: 100%;">
+                
+                <div class="zcum-feedback-actions">
+                    <button type="button" id="zcum-feedback-submit" class="zcum-btn-review">
+                        <?php esc_html_e('Send Feedback', 'zevvolabs-content-update-monitor'); ?>
+                    </button>
+                    <button type="button" id="zcum-feedback-back" class="zcum-link-btn" style="margin-left:auto;">
+                        <?php esc_html_e('Back', 'zevvolabs-content-update-monitor'); ?>
+                    </button>
+                </div>
+            </div>
+
+            <!-- View 3: Thank You -->
+            <div class="zcum-feedback-step" id="zcum-step-3" style="display:none; text-align:center; padding: 20px 0;">
+                <span class="dashicons dashicons-yes-alt" style="font-size: 40px; color: #166534; height: 40px; width: 40px;"></span>
+                <h3 class="zcum-feedback-title" style="margin-top:10px;"><?php esc_html_e('Thank You!', 'zevvolabs-content-update-monitor'); ?></h3>
+                <p class="zcum-feedback-message"><?php esc_html_e('We appreciate your input.', 'zevvolabs-content-update-monitor'); ?></p>
+            </div>
+        </div>
+        <?php
     }
 }

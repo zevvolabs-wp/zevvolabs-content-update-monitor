@@ -163,19 +163,39 @@
         body.empty();
 
         if (!topContent || topContent.length === 0) {
-            body.append('<tr><td colspan="7" style="text-align:center; padding: 40px;">No data available for the selected period.</td></tr>');
+            body.append('<tr><td colspan="5" style="text-align:center; padding: 40px;">No data available for the selected period.</td></tr>');
             return;
         }
 
         topContent.forEach(item => {
             const row = $('<tr>');
             row.append($('<td>').append($('<strong>').text(item.title))); // Secure text insertion
-            row.append($('<td>').text(item.views));
-            row.append($('<td>').text(item.unique_views || 0));
+
+            // Combined Impressions / Unique Views / Age cell
+            const combinedCell = $('<td>');
+            combinedCell.append(
+                $('<div class="zcum-combined-cell">').append(
+                    $('<span class="zcum-combined-label">').text('Impressions: '),
+                    $('<span>').text(item.views)
+                )
+            );
+            combinedCell.append(
+                $('<div class="zcum-combined-cell">').append(
+                    $('<span class="zcum-combined-label">').text('Unique Views: '),
+                    $('<span>').text(item.unique_views || 0)
+                )
+            );
+            combinedCell.append(
+                $('<div class="zcum-combined-cell">').append(
+                    $('<span class="zcum-combined-label">').text('Age: '),
+                    $('<span>').text(item.age)
+                )
+            );
+            row.append(combinedCell);
+
             row.append($('<td>').text(item.clicks || 0));
             row.append($('<td>').text((item.avg_time || 0) + 's'));
             row.append($('<td>').append($('<span class="zcum-score-pill">').text(item.score || 0)));
-            row.append($('<td>').text(item.age));
 
             body.append(row);
         });
