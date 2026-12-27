@@ -101,39 +101,13 @@ class ZCUM_Dashboard_Widget {
         $post_ids = get_transient($cache_key);
         
         if (false === $post_ids) {
-            $args = array(
-                'post_type'      => array('post', 'page'),
-                'post_status'    => 'publish',
-                'posts_per_page' => 25,
-                'orderby'        => 'modified',
-                'order'          => 'ASC',
-                'fields'         => 'ids', // Only get IDs for caching
-                'no_found_rows'  => true, // Performance optimization
-                'update_post_meta_cache'  => false,
-                'update_post_term_cache'  => false,
-            );
-            
-            $query = new WP_Query($args);
-            $post_ids = $query->posts;
+            $post_ids = ZCUM_Priority::get_post_ids(25);
             
             // Cache post IDs instead of full objects
             set_transient($cache_key, $post_ids, HOUR_IN_SECONDS);
         }
         
-        // Convert IDs to post objects
-        if (empty($post_ids)) {
-            return array();
-        }
-        
-        $posts = array();
-        foreach ($post_ids as $post_id) {
-            $post = get_post($post_id);
-            if ($post) {
-                $posts[] = $post;
-            }
-        }
-        
-        return $posts;
+        return ZCUM_Priority::load_posts($post_ids);
     }
 
     /**
@@ -197,6 +171,11 @@ class ZCUM_Dashboard_Widget {
             esc_html($display)
         );
         
+        if ('fresh' !== $category) {
+            echo ' ';
+            ZCUM_Priority::render_badge($post->ID);
+        }
+
         echo '</li>';
     }
     
@@ -213,10 +192,10 @@ class ZCUM_Dashboard_Widget {
         echo '</p>';
         
         echo '<div class="zcum-legend">';
-        echo '<span class="zcum-legend-item"><span class="zcum-age-fresh" aria-label="' . esc_attr__('Fresh content indicator', 'zevvolabs-content-update-monitor') . '">●</span> ' . esc_html__('Fresh (0-6 months)', 'zevvolabs-content-update-monitor') . '</span> ';
-        echo '<span class="zcum-legend-item"><span class="zcum-age-aging" aria-label="' . esc_attr__('Aging content indicator', 'zevvolabs-content-update-monitor') . '">●</span> ' . esc_html__('Aging (6-12 months)', 'zevvolabs-content-update-monitor') . '</span><br>';
-        echo '<span class="zcum-legend-item"><span class="zcum-age-stale" aria-label="' . esc_attr__('Stale content indicator', 'zevvolabs-content-update-monitor') . '">●</span> ' . esc_html__('Stale (1-2 years)', 'zevvolabs-content-update-monitor') . '</span> ';
-        echo '<span class="zcum-legend-item"><span class="zcum-age-very-stale" aria-label="' . esc_attr__('Very stale content indicator', 'zevvolabs-content-update-monitor') . '">●</span> ' . esc_html__('Very Stale (2+ years)', 'zevvolabs-content-update-monitor') . '</span>';
+        echo '<span class="zcum-legend-item"><span class="zcum-age-fresh" aria-label="' . esc_attr__('Fresh content indicator', 'zevvolabs-content-update-monitor') . '">●</span> ' . esc_html(ZCUM_Age_Calculator::get_range_label('fresh')) . '</span> ';
+        echo '<span class="zcum-legend-item"><span class="zcum-age-aging" aria-label="' . esc_attr__('Aging content indicator', 'zevvolabs-content-update-monitor') . '">●</span> ' . esc_html(ZCUM_Age_Calculator::get_range_label('aging')) . '</span><br>';
+        echo '<span class="zcum-legend-item"><span class="zcum-age-stale" aria-label="' . esc_attr__('Stale content indicator', 'zevvolabs-content-update-monitor') . '">●</span> ' . esc_html(ZCUM_Age_Calculator::get_range_label('stale')) . '</span> ';
+        echo '<span class="zcum-legend-item"><span class="zcum-age-very-stale" aria-label="' . esc_attr__('Very stale content indicator', 'zevvolabs-content-update-monitor') . '">●</span> ' . esc_html(ZCUM_Age_Calculator::get_range_label('very-stale')) . '</span>';
         echo '</div>';
         echo '</div>';
     }

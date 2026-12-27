@@ -2,14 +2,14 @@
 Contributors: zevvolabs
 Tags: content audit, seo analytics, content freshness, update monitor, stale content
 Requires at least: 5.8
-Tested up to: 6.9
+Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.0.2
+Stable tag: 1.1.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 Donate link: https://ko-fi.com/zevvolabs
 
-Stop content decay and boost WordPress SEO rankings. Automatically audit your site, find stale posts, and track engagement with one powerful dashboard.
+Find stale posts, see which ones matter most, and track engagement from one dashboard. Audit your content and keep it fresh.
 
 == Description ==
 
@@ -35,6 +35,10 @@ Stop guessing why your SEO rankings dropped. Instantly spot which old, stale pos
     *   🟡 **Aging (6-12 months)**: Watch list.
     *   🟠 **Stale (1-2 years)**: Needs Attention.
     *   🔴 **Very Stale (2+ years)**: **Urgent Update Needed!**
+*   **Your Own Limits**: Set how many days count as Fresh, Aging and Stale.
+*   **Update Priority**: Critical, High, Medium or Low, based on age and views, so you know what to update first.
+*   **Mark as Reviewed**: Confirm that content is still accurate. This resets its freshness without changing the public modified date.
+*   **Weekly Email**: Optional list of stale content, most urgent first. Off by default.
 *   **Automatic Background Tracking**: Runs silently. Automatically resets a post's status to "Fresh" the moment you edit and update it.
 
 #### 2. Built-in SEO Analytics & Engagement Tracking
@@ -73,7 +77,7 @@ Don't just update *old* posts; update *important* posts. Our lightweight, privac
 == Frequently Asked Questions ==
 
 = Will this plugin slow down my WordPress site? =
-**No.** We built this with performance in mind. We use a separate, ultra-lightweight database table specifically for analytics. All heavy age calculations run via optimized, background Cron jobs. Your frontend page load times and Core Web Vitals remain completely unaffected.
+**No.** We built this with performance in mind. We use a separate, ultra-lightweight database table specifically for analytics. Content age is calculated only in the admin area. Your frontend page load times and Core Web Vitals remain completely unaffected.
 
 = How does finding stale content improve my Google rankings? =
 Google's "Freshness Algorithm" heavily prioritizes up-to-date, relevant content. By continuously identifying and updating your stale posts, you signal to search engines that your website is actively maintained, which often leads directly to ranking boosts and higher organic traffic.
@@ -87,6 +91,20 @@ Yes. We include simple toggle options to anonymize visitor IP addresses and excl
 = Can I export my content audit data? =
 Yes. You can export a comprehensive CSV report containing all your content age statuses and performance metrics directly from the "Content Insights" dashboard to use in Excel or Google Sheets.
 
+= Does "Mark as reviewed" change my post's modified date? =
+No. The review date is stored separately. Your published and modified dates stay as they are.
+
+= How is the update priority worked out? =
+It combines age with views. Very stale content with above-average views is Critical, and priority drops as content gets newer or has fewer views.
+
+== External services ==
+
+This plugin sends data to Google Forms only when an administrator submits the feedback form in the plugin's admin pages. It sends the message and, if entered, the email address, to the plugin authors. Nothing is sent otherwise. Google's [terms of service](https://policies.google.com/terms) and [privacy policy](https://policies.google.com/privacy) apply.
+
+== Credits ==
+
+This plugin bundles [Chart.js](https://www.chartjs.org) 4.4.1, released under the MIT License. Source: https://github.com/chartjs/Chart.js
+
 == Screenshots ==
 
 1. **Content Insights Dashboard**: Comprehensive overview of site health, traffic trends, and engagement metrics.
@@ -95,6 +113,24 @@ Yes. You can export a comprehensive CSV report containing all your content age s
 4. **Settings Panel**: Granular control over what to monitor and how to track.
 
 == Changelog ==
+
+= 1.1.0 =
+*   **NEW:** Set your own Fresh, Aging and Stale limits.
+*   **NEW:** Update priority (Critical, High, Medium, Low) in the post list, dashboard widget and editor.
+*   **NEW:** "Mark as reviewed" resets freshness without changing the modified date.
+*   **NEW:** Optional weekly email listing stale content.
+*   **FIXED:** Dashboard charts and filters did not work because the chart library was missing.
+*   **FIXED:** Tracking stopped on cached pages, and cached pages merged visitors.
+*   **FIXED:** Average time on page is now per visit, so figures may differ from earlier versions.
+*   **FIXED:** Analytics dates ignored the site timezone. Existing data is converted once.
+*   **FIXED:** Sorting by Views or Engagement hid posts without data.
+*   **FIXED:** The first settings save turned every option on.
+*   **FIXED:** The dashboard widget now covers all monitored post types.
+*   **FIXED:** A data retention of 0 days deleted all analytics.
+*   **SECURITY:** Stricter checks and a rate limit for tracking requests, safe CSV exports, and verified connections for feedback.
+*   **IMPROVEMENT:** Removed the daily job that rewrote every post's age.
+*   **IMPROVEMENT:** Uninstalling now removes all plugin data. IPv6 addresses are anonymized more strongly.
+*   Tested with WordPress 7.2.
 
 = 1.0.2 =
 *   **NEW:** Smart Feedback System - We now kindly ask for feedback only when your site health is great, ensuring a polite experience.
@@ -110,3 +146,8 @@ Yes. You can export a comprehensive CSV report containing all your content age s
 
 = 1.0.0 =
 *   Initial Release.
+
+== Upgrade Notice ==
+
+= 1.1.0 =
+Fixes the dashboard charts and tracking on cached pages. Converts existing analytics dates once, so back up first.

@@ -1,6 +1,6 @@
 /**
  * Content Freshness Monitor - Admin Styles
- * Version: 1.0.2
+ * Version: 1.1.0
  */
 
 /* Age Category Colors - WCAG AA Compliant */
@@ -180,7 +180,7 @@ th.column-zcum_score a {
     justify-content: center;
 }
 
-.column-content_age span {
+td.column-content_age span {
     display: inline-block;
     padding: 3px 8px;
     border-radius: 3px;
@@ -265,4 +265,38 @@ th.column-zcum_score a {
 .zcum-minimal-link:hover {
     text-decoration: underline;
     color: #135e96;
+}
+
+/* Update Priority */
+.zcum-priority {
+    display: inline-block;
+    padding: 1px 7px;
+    border-radius: 3px;
+    font-size: 12px;
+    font-weight: 500;
+    background: #f0f0f1;
+    color: #50575e;
+}
+
+.zcum-priority-critical {
+    background: #C62828;
+    color: #fff;
+}
+
+.zcum-priority-high {
+    background: #fdecea;
+    color: #B71C1C;
+}
+
+.zcum-priority-medium {
+    background: #fff4e0;
+    color: #8a4b00;
+}
+
+.column-zcum_priority {
+    width: 80px;
+}
+
+.column-zcum_score {
+    width: 100px;
 }
