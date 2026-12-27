@@ -22,8 +22,7 @@ class ZCUM_Age_Calculator {
      * @since 1.0.0
      */
     public function __construct() {
-        add_action('zcum_daily_age_update', array($this, 'update_all_ages'));
-        add_action('save_post', array($this, 'update_single_post'));
+        add_action('save_post', array($this, 'clear_cache'));
         add_action('delete_post', array($this, 'clear_cache'));
     }
 
@@ -35,30 +34,87 @@ class ZCUM_Age_Calculator {
      * @return int Age in days
      */
     public static function calculate_age($post_id) {
-        // Validate input
-        if (!is_numeric($post_id) || $post_id <= 0) {
-            return 0;
-        }
-        
         $post = get_post($post_id);
-        
-        if (!$post || $post->post_status !== 'publish') {
+        if (!$post || 'publish' !== $post->post_status) {
             return 0;
         }
-        
-        // Use WordPress date functions for better reliability
-        $modified_timestamp = mysql2date('U', $post->post_modified_gmt, false);
-        $current_timestamp = time(); // Current GMT timestamp
-        
-        // Validate timestamps
-        if (false === $modified_timestamp || false === $current_timestamp) {
-            return 0;
+
+        // Freshness counts from the last edit or review; both are 'Y-m-d H:i:s', so the later one sorts higher
+        $date = max($post->post_modified_gmt, (string) get_post_meta($post->ID, '_zcum_reviewed_at', true));
+
+        return max(0, (int) floor((time() - strtotime($date . ' UTC')) / DAY_IN_SECONDS));
+    }
+
+    /**
+     * Record that a post was reviewed and is still accurate
+     *
+     * @since 1.1.0
+     * @param int $post_id Post ID
+     */
+    public static function mark_reviewed($post_id) {
+        update_post_meta($post_id, '_zcum_reviewed_at', current_time('mysql', true));
+        ZCUM_Settings::clear_caches();
+    }
+
+    /**
+     * SQL join that exposes the review date as zcum_r.meta_value
+     *
+     * @since 1.1.0
+     * @param string $posts Alias or name of the posts table
+     * @return string
+     */
+    public static function review_join($posts) {
+        return ZCUM_Analytics_Engine::meta_join($posts, 'zcum_r', '_zcum_reviewed_at', 'DATETIME');
+    }
+
+    /**
+     * SQL for the date freshness counts from. Needs review_join().
+     *
+     * @since 1.1.0
+     * @param string $posts Alias or name of the posts table
+     * @return string
+     */
+    public static function date_sql($posts) {
+        return "GREATEST($posts.post_modified_gmt, COALESCE(zcum_r.meta_value, $posts.post_modified_gmt))";
+    }
+
+    /**
+     * SQL for the age in whole days, matching calculate_age(). Needs review_join().
+     *
+     * @since 1.1.0
+     * @param string $posts Alias or name of the posts table
+     * @return string
+     */
+    public static function age_sql($posts) {
+        return 'TIMESTAMPDIFF(DAY, ' . self::date_sql($posts) . ', UTC_TIMESTAMP())';
+    }
+
+    /**
+     * Label for a category including its range in days
+     *
+     * @since 1.1.0
+     * @param string $category Category identifier
+     * @return string
+     */
+    public static function get_range_label($category) {
+        $fresh = zcum_get_threshold('fresh');
+        $aging = zcum_get_threshold('aging');
+        $stale = zcum_get_threshold('stale');
+
+        switch ($category) {
+            case 'fresh':
+                // translators: %d: Number of days.
+                return sprintf(__('Fresh (0-%d days)', 'zevvolabs-content-update-monitor'), $fresh);
+            case 'aging':
+                // translators: %1$d: First day, %2$d: Last day.
+                return sprintf(__('Aging (%1$d-%2$d days)', 'zevvolabs-content-update-monitor'), $fresh + 1, $aging);
+            case 'stale':
+                // translators: %1$d: First day, %2$d: Last day.
+                return sprintf(__('Stale (%1$d-%2$d days)', 'zevvolabs-content-update-monitor'), $aging + 1, $stale);
+            default:
+                // translators: %d: Number of days.
+                return sprintf(__('Very Stale (over %d days)', 'zevvolabs-content-update-monitor'), $stale);
         }
-        
-        $diff_seconds = $current_timestamp - $modified_timestamp;
-        $age_days = floor($diff_seconds / DAY_IN_SECONDS);
-        
-        return max(0, $age_days); // Never negative
     }
 
     /**
@@ -69,11 +125,11 @@ class ZCUM_Age_Calculator {
      * @return string Category identifier
      */
     public static function get_age_category($days) {
-        if ($days <= ZCUM_THRESHOLD_FRESH) {
+        if ($days <= zcum_get_threshold('fresh')) {
             return 'fresh';
-        } elseif ($days <= ZCUM_THRESHOLD_AGING) {
+        } elseif ($days <= zcum_get_threshold('aging')) {
             return 'aging';
-        } elseif ($days <= ZCUM_THRESHOLD_STALE) {
+        } elseif ($days <= zcum_get_threshold('stale')) {
             return 'stale';
         } else {
             return 'very-stale';
@@ -129,129 +185,14 @@ class ZCUM_Age_Calculator {
     }
 
     /**
-     * Update all posts' age data via cron
-     * Uses batch processing to avoid memory issues on large sites
-     *
-     * @since 1.0.0
-     */
-    public function update_all_ages() {
-        $batch_size = 100; // Process 100 posts at a time
-        $processed_count = 0;
-        $error_count = 0;
-        $page = 1;
-        
-        do {
-            $post_types = ZCUM_Settings::get('post_types', array('post', 'page'));
-            
-            $args = array(
-                'post_type'      => $post_types,
-                'post_status'    => 'publish',
-                'posts_per_page' => $batch_size,
-                'paged'          => $page,
-                'fields'         => 'ids', // Only IDs
-                'no_found_rows'  => false, // Need found_rows for pagination
-                'update_post_meta_cache' => false,
-                'update_post_term_cache' => false,
-            );
-            
-            $post_ids = get_posts($args);
-            
-            // Error handling for get_posts
-            if (is_wp_error($post_ids)) {
-
-                break;
-            }
-            
-            if (empty($post_ids)) {
-                break; // No more posts to process
-            }
-            
-            foreach ($post_ids as $post_id) {
-                try {
-                    $age_days = self::calculate_age($post_id);
-                    $category = self::get_age_category($age_days);
-                    
-                    $meta_result1 = update_post_meta($post_id, '_zcum_age_days', $age_days);
-                    $meta_result2 = update_post_meta($post_id, '_zcum_age_category', $category);
-                    
-                    if ($meta_result1 !== false && $meta_result2 !== false) {
-                        $processed_count++;
-                    } else {
-                        $error_count++;
-                    }
-                } catch (Exception $e) {
-
-                    $error_count++;
-                }
-            }
-            
-            $page++;
-            
-            // Prevent infinite loops
-            if ($page > 1000) {
-
-                break;
-            }
-            
-        } while (count($post_ids) === $batch_size);
-        
-
-        
-        // Clear dashboard cache to reflect updates
-        delete_transient('zcum_dashboard_widget_data');
-    }
-
-    /**
-     * Update single post age data on save
-     *
-     * @since 1.0.0
-     * @param int $post_id Post ID
-     */
-    public function update_single_post($post_id) {
-        // Validate input
-        if (!is_numeric($post_id) || $post_id <= 0) {
-            return;
-        }
-        
-        if (wp_is_post_revision($post_id)) {
-            return;
-        }
-        
-        $post = get_post($post_id);
-        if (!$post || $post->post_status !== 'publish') {
-            return;
-        }
-        
-        try {
-            $age_days = self::calculate_age($post_id);
-            $category = self::get_age_category($age_days);
-            
-            update_post_meta($post_id, '_zcum_age_days', $age_days);
-            update_post_meta($post_id, '_zcum_age_category', $category);
-            
-            // Clear dashboard cache
-            delete_transient('zcum_dashboard_widget_data');
-        } catch (Exception $e) {
-
-        }
-    }
-
-    /**
-     * Clear cache on post deletion
+     * Clear the widget cache when content is saved or deleted
      *
      * @since 1.0.0
      * @param int $post_id Post ID
      */
     public function clear_cache($post_id) {
-        // Validate input
-        if (!is_numeric($post_id) || $post_id <= 0) {
-            return;
+        if (!wp_is_post_revision($post_id)) {
+            delete_transient('zcum_dashboard_widget_data');
         }
-        
-        if (wp_is_post_revision($post_id)) {
-            return;
-        }
-        
-        delete_transient('zcum_dashboard_widget_data');
     }
 }

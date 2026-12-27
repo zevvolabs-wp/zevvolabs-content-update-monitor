@@ -141,3 +141,38 @@ add_filter('zcum_get_setting', function($value, $key) {
     return $value;
 }, 10, 2);
 ```
+
+---
+
+## 4. Freshness & Priority (1.1.0)
+
+### Change Freshness Limits
+**Filters:** `zcum_threshold_fresh`, `zcum_threshold_aging`, `zcum_threshold_stale`
+
+Override the limits, in days, saved in Settings. Keep them increasing from fresh to stale.
+
+```php
+add_filter('zcum_threshold_fresh', function($days) {
+    return 90;
+});
+```
+
+### Change What Counts as Popular
+**Filter:** `zcum_high_views_threshold`
+
+Total views from which a post gets a higher update priority. The default is the average for monitored posts that have views, and at least 10.
+
+```php
+add_filter('zcum_high_views_threshold', function($views) {
+    return 500;
+});
+```
+
+### Change the Tracking Rate Limit
+**Filter:** `zcum_rate_limit`
+
+Events accepted per IP address per minute (Default: `300`). Return `0` for no limit, for example when a proxy makes all visitors share one address.
+
+```php
+add_filter('zcum_rate_limit', '__return_zero');
+```

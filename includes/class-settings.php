@@ -31,6 +31,8 @@ class ZCUM_Settings {
         add_action('admin_menu', array($this, 'add_settings_page'));
         add_action('admin_init', array($this, 'register_settings'));
         add_action('admin_enqueue_scripts', array($this, 'enqueue_assets'));
+        add_action('add_option_zcum_settings', array(__CLASS__, 'clear_caches'), 10, 0);
+        add_action('update_option_zcum_settings', array(__CLASS__, 'clear_caches'), 10, 0);
     }
 
     /**
@@ -82,135 +84,8 @@ class ZCUM_Settings {
         register_setting($this->option_name, $this->option_name, array(
             'sanitize_callback' => array($this, 'sanitize_settings')
         ));
-
-        add_settings_section(
-            'zcum_general_section',
-            __('General Settings', 'zevvolabs-content-update-monitor'),
-            null,
-            'zcum-settings'
-        );
-
-        add_settings_field(
-            'post_types',
-            __('Monitor Post Types', 'zevvolabs-content-update-monitor'),
-            array($this, 'render_post_types_field'),
-            'zcum-settings',
-            'zcum_general_section',
-            array('label_for' => 'post_types')
-        );
-
-        add_settings_section(
-            'zcum_analytics_section',
-            __('Analytics & Tracking', 'zevvolabs-content-update-monitor'),
-            null,
-            'zcum-settings'
-        );
-
-        add_settings_field(
-            'enable_analytics',
-            __('Enable Analytics', 'zevvolabs-content-update-monitor'),
-            array($this, 'render_checkbox_field'),
-            'zcum-settings',
-            'zcum_analytics_section',
-            array('label_for' => 'enable_analytics')
-        );
-
-        add_settings_field(
-            'retention_days',
-            __('Data Retention (Days)', 'zevvolabs-content-update-monitor'),
-            array($this, 'render_number_field'),
-            'zcum-settings',
-            'zcum_analytics_section',
-            array('label_for' => 'retention_days', 'default' => 90)
-        );
-
-        add_settings_field(
-            'exclude_roles',
-            __('Exclude Roles from Tracking', 'zevvolabs-content-update-monitor'),
-            array($this, 'render_roles_field'),
-            'zcum-settings',
-            'zcum_analytics_section',
-            array('label_for' => 'exclude_roles')
-        );
-
-        add_settings_field(
-            'ip_blacklist',
-            __('IP Blacklist', 'zevvolabs-content-update-monitor'),
-            array($this, 'render_textarea_field'),
-            'zcum-settings',
-            'zcum_analytics_section',
-            array('label_for' => 'ip_blacklist', 'description' => __('One IP per line.', 'zevvolabs-content-update-monitor'))
-        );
-
-        add_settings_field(
-            'anonymize_ip',
-            __('Anonymize IP Addresses', 'zevvolabs-content-update-monitor'),
-            array($this, 'render_checkbox_field'),
-            'zcum-settings',
-            'zcum_analytics_section',
-            array('label_for' => 'anonymize_ip')
-        );
-
-        add_settings_field(
-            'disable_logged_in_tracking',
-            __('Disable Tracking for Logged-in Users', 'zevvolabs-content-update-monitor'),
-            array($this, 'render_checkbox_field'),
-            'zcum-settings',
-            'zcum_analytics_section',
-            array('label_for' => 'disable_logged_in_tracking', 'description' => __('Disable tracking for all logged-in users (overrides role exclusions).', 'zevvolabs-content-update-monitor'))
-        );
-
-        add_settings_field(
-            'respect_dnt',
-            __('Respect "Do Not Track"', 'zevvolabs-content-update-monitor'),
-            array($this, 'render_checkbox_field'),
-            'zcum-settings',
-            'zcum_analytics_section',
-            array('label_for' => 'respect_dnt', 'description' => __('Respect browser Do Not Track header.', 'zevvolabs-content-update-monitor'))
-        );
-
-        add_settings_field(
-            'enable_click_tracking',
-            __('Enable Click Tracking', 'zevvolabs-content-update-monitor'),
-            array($this, 'render_checkbox_field'),
-            'zcum-settings',
-            'zcum_analytics_section',
-            array('label_for' => 'enable_click_tracking', 'description' => __('Track when users click on links within content.', 'zevvolabs-content-update-monitor'))
-        );
-
-        add_settings_field(
-            'enable_time_tracking',
-            __('Enable Time Tracking', 'zevvolabs-content-update-monitor'),
-            array($this, 'render_checkbox_field'),
-            'zcum-settings',
-            'zcum_analytics_section',
-            array('label_for' => 'enable_time_tracking', 'description' => __('Track how much time users spend on each page.', 'zevvolabs-content-update-monitor'))
-        );
-
-        add_settings_section(
-            'zcum_interface_section',
-            __('Interface', 'zevvolabs-content-update-monitor'),
-            null,
-            'zcum-settings'
-        );
-
-        add_settings_field(
-            'show_feedback_button',
-            __('Floating Feedback Button', 'zevvolabs-content-update-monitor'),
-            array($this, 'render_toggle_option_field'),
-            'zcum-settings',
-            'zcum_interface_section',
-            array(
-                'id'          => 'show_feedback_button',
-                'title'       => __('Show Floating Feedback Button', 'zevvolabs-content-update-monitor'),
-                'description' => __('Show a floating button on Content Freshness Monitor pages so you can send feedback or feature requests to the plugin team at any time.', 'zevvolabs-content-update-monitor'),
-            )
-        );
     }
 
-    /**
-     * Render post types checkboxes
-     */
     /**
      * Render post types checkboxes (Pills)
      */
@@ -264,31 +139,15 @@ class ZCUM_Settings {
     }
 
     /**
-     * Render checkbox field
-     */
-    public function render_checkbox_field($args) {
-        $options = get_option($this->option_name);
-        $id = $args['label_for'];
-        $checked = isset($options[$id]) ? $options[$id] : '';
-        echo '<input type="checkbox" id="' . esc_attr($id) . '" name="' . esc_attr($this->option_name) . '[' . esc_attr($id) . ']" value="1" ' . checked(1, $checked, false) . ' />';
-        if (isset($args['description'])) {
-            echo '<p class="description">' . esc_html($args['description']) . '</p>';
-        }
-    }
-
-    /**
      * Render number field
      */
     public function render_number_field($args) {
         $options = get_option($this->option_name);
         $id = $args['label_for'];
         $value = isset($options[$id]) ? $options[$id] : ($args['default'] ?? '');
-        echo '<input type="number" id="' . esc_attr($id) . '" name="' . esc_attr($this->option_name) . '[' . esc_attr($id) . ']" value="' . esc_attr($value) . '" class="zcum-input" style="max-width:100px;" />';
+        echo '<input type="number" min="1" id="' . esc_attr($id) . '" name="' . esc_attr($this->option_name) . '[' . esc_attr($id) . ']" value="' . esc_attr($value) . '" class="zcum-input" style="max-width:100px;" />';
     }
 
-    /**
-     * Render settings page
-     */
     /**
      * Render settings page
      */
@@ -301,6 +160,8 @@ class ZCUM_Settings {
                      <span class="zcum-badge"><?php esc_html_e('Content Freshness Monitor', 'zevvolabs-content-update-monitor'); ?> v<?php echo esc_html(ZCUM_VERSION); ?></span>
                 </div>
             </header>
+
+            <?php settings_errors(); ?>
 
             <form action="options.php" method="post">
                 <?php settings_fields($this->option_name); ?>
@@ -324,6 +185,48 @@ class ZCUM_Settings {
                                 <label class="zcum-form-label"><?php esc_html_e('Excluded User Roles', 'zevvolabs-content-update-monitor'); ?></label>
                                 <p class="zcum-helper-text"><?php esc_html_e('Activity from these user roles will NOT be counted in analytics. Excluding Administrators is recommended to keep data accurate.', 'zevvolabs-content-update-monitor'); ?></p>
                                 <?php $this->render_roles_field(array()); ?>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Card: Freshness Limits -->
+                    <div class="zcum-settings-card">
+                        <div class="zcum-card-header">
+                            <span class="dashicons dashicons-clock"></span>
+                            <h2><?php esc_html_e('Freshness Limits', 'zevvolabs-content-update-monitor'); ?></h2>
+                        </div>
+                        <div class="zcum-card-body">
+                            <p class="zcum-helper-text"><?php esc_html_e('Days since the last update or review. Anything older than the Stale limit counts as Very Stale.', 'zevvolabs-content-update-monitor'); ?></p>
+                            <?php
+                            $limits = array(
+                                'fresh' => array(__('Fresh up to (days)', 'zevvolabs-content-update-monitor'), ZCUM_THRESHOLD_FRESH),
+                                'aging' => array(__('Aging up to (days)', 'zevvolabs-content-update-monitor'), ZCUM_THRESHOLD_AGING),
+                                'stale' => array(__('Stale up to (days)', 'zevvolabs-content-update-monitor'), ZCUM_THRESHOLD_STALE),
+                            );
+                            foreach ($limits as $type => $limit) :
+                                ?>
+                                <div class="zcum-form-group">
+                                    <label class="zcum-form-label" for="threshold_<?php echo esc_attr($type); ?>"><?php echo esc_html($limit[0]); ?></label>
+                                    <?php $this->render_number_field(array('label_for' => 'threshold_' . $type, 'default' => $limit[1])); ?>
+                                </div>
+                            <?php endforeach; ?>
+                        </div>
+                    </div>
+
+                    <!-- Card: Email Digest -->
+                    <div class="zcum-settings-card">
+                        <div class="zcum-card-header">
+                            <span class="dashicons dashicons-email"></span>
+                            <h2><?php esc_html_e('Weekly Email', 'zevvolabs-content-update-monitor'); ?></h2>
+                        </div>
+                        <div class="zcum-card-body">
+                            <?php
+                            $this->render_toggle_option('enable_digest', __('Send Weekly Email', 'zevvolabs-content-update-monitor'), __('Email a list of stale content once a week, most urgent first. Nothing is sent when no content is stale.', 'zevvolabs-content-update-monitor'));
+                            ?>
+                            <div class="zcum-form-group">
+                                <label class="zcum-form-label" for="digest_email"><?php esc_html_e('Send To', 'zevvolabs-content-update-monitor'); ?></label>
+                                <input type="email" id="digest_email" name="<?php echo esc_attr($this->option_name); ?>[digest_email]" value="<?php echo esc_attr(self::get('digest_email', '')); ?>" placeholder="<?php echo esc_attr(get_option('admin_email')); ?>" class="zcum-input" />
+                                <p class="zcum-helper-text"><?php esc_html_e('Leave empty to use the site admin address.', 'zevvolabs-content-update-monitor'); ?></p>
                             </div>
                         </div>
                     </div>
@@ -407,20 +310,6 @@ class ZCUM_Settings {
     /**
      * Helper to render a toggle switch option
      */
-    /**
-     * Adapter: render_toggle_option_field() bridges the settings_fields API
-     * (which passes an $args array) to the private render_toggle_option().
-     *
-     * @param array $args Field arguments containing 'id', 'title', 'description'.
-     */
-    public function render_toggle_option_field($args) {
-        $this->render_toggle_option(
-            $args['id'],
-            $args['title'],
-            $args['description']
-        );
-    }
-
     private function render_toggle_option($id, $title, $description) {
         $options = get_option($this->option_name);
         $value = isset($options[$id]) ? $options[$id] : 0; // Default to 0/False if not set, unless logic dictates otherwise
@@ -470,16 +359,33 @@ class ZCUM_Settings {
     }
 
     /**
+     * Get the monitored post types. May be empty when none are selected.
+     *
+     * @since 1.1.0
+     * @return string[]
+     */
+    public static function get_post_types() {
+        return array_values(array_filter((array) self::get('post_types', array('post', 'page'))));
+    }
+
+    /**
+     * Refresh cached data that depends on settings
+     *
+     * @since 1.1.0
+     */
+    public static function clear_caches() {
+        delete_transient('zcum_dashboard_widget_data');
+        ZCUM_Analytics_Engine::clear_stats_cache();
+    }
+
+    /**
      * Sanitize settings
      *
      * @param array $input
      * @return array
      */
     public function sanitize_settings($input) {
-        // Boolean (checkbox) fields. Unchecked checkboxes are NOT sent in POST,
-        // so we must explicitly save them as 0 when missing — otherwise
-        // ZCUM_Settings::get() falls back to its default (1) and the toggle
-        // can never be turned off.
+        // Unchecked boxes are not posted, so save them as 0
         $boolean_fields = array(
             'enable_analytics',
             'anonymize_ip',
@@ -488,9 +394,39 @@ class ZCUM_Settings {
             'enable_click_tracking',
             'enable_time_tracking',
             'show_feedback_button',
+            'enable_digest',
         );
         foreach ($boolean_fields as $field) {
-            $input[$field] = isset($input[$field]) ? 1 : 0;
+            // Not isset(): WordPress sanitizes a new option twice
+            $input[$field] = empty($input[$field]) ? 0 : 1;
+        }
+
+        // 0 would delete all analytics
+        if (isset($input['retention_days'])) {
+            $input['retention_days'] = max(1, absint($input['retention_days']));
+        }
+
+        if (isset($input['digest_email'])) {
+            $input['digest_email'] = sanitize_email($input['digest_email']);
+        }
+
+        // Each limit must be higher than the one before
+        $minimum = 1;
+        foreach (array('fresh', 'aging', 'stale') as $type) {
+            $key = 'threshold_' . $type;
+            if (isset($input[$key])) {
+                $days = absint($input[$key]);
+                if ($days < $minimum) {
+                    add_settings_error(
+                        $this->option_name,
+                        'zcum_thresholds',
+                        __('Freshness limits must increase from Fresh to Stale, so some were adjusted.', 'zevvolabs-content-update-monitor'),
+                        'warning'
+                    );
+                }
+                $input[$key] = max($minimum, $days);
+                $minimum = $input[$key] + 1;
+            }
         }
 
         // Text / textarea sanitization.
