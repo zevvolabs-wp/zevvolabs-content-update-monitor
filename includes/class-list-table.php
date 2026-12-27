@@ -24,7 +24,7 @@ class ZCUM_List_Table {
      * @since 1.0.0
      */
     public function __construct() {
-        $post_types = ZCUM_Settings::get('post_types', array('post', 'page'));
+        $post_types = ZCUM_Settings::get_post_types();
         
         foreach ($post_types as $type) {
             add_filter("manage_{$type}_posts_columns", array($this, 'add_column'));
@@ -36,7 +36,7 @@ class ZCUM_List_Table {
         add_action('admin_enqueue_scripts', array($this, 'enqueue_styles'));
         
         // Sorting logic
-        add_action('pre_get_posts', array($this, 'handle_sorting'));
+        add_filter('posts_clauses', array($this, 'handle_sorting'), 10, 2);
     }
 
     /**
@@ -55,6 +55,7 @@ class ZCUM_List_Table {
             if ($key === 'date') {
                 $new_columns['content_age'] = __('Age', 'zevvolabs-content-update-monitor');
                 if (!$is_product) {
+                    $new_columns['zcum_priority'] = __('Priority', 'zevvolabs-content-update-monitor');
                     $new_columns['zcum_views'] = __('Views', 'zevvolabs-content-update-monitor');
                     $new_columns['zcum_score'] = __('Engagement', 'zevvolabs-content-update-monitor');
                 }
@@ -80,15 +81,8 @@ class ZCUM_List_Table {
                 return;
             }
             
-            $age_days = get_post_meta($post_id, '_zcum_age_days', true);
-            $category = get_post_meta($post_id, '_zcum_age_category', true);
-            
-            if ($age_days === '' || $category === '') {
-                $age_days = ZCUM_Age_Calculator::calculate_age($post_id);
-                $category = ZCUM_Age_Calculator::get_age_category($age_days);
-                update_post_meta($post_id, '_zcum_age_days', $age_days);
-                update_post_meta($post_id, '_zcum_age_category', $category);
-            }
+            $age_days = ZCUM_Age_Calculator::calculate_age($post_id);
+            $category = ZCUM_Age_Calculator::get_age_category($age_days);
             
             $display = ZCUM_Age_Calculator::format_age_display($age_days);
             $category_labels = array(
@@ -105,6 +99,12 @@ class ZCUM_List_Table {
                 esc_attr($category_label),
                 esc_html($display)
             );
+        } elseif ($column === 'zcum_priority') {
+            if ('publish' !== get_post_status($post_id)) {
+                echo '<span class="zcum-age-draft">—</span>';
+                return;
+            }
+            ZCUM_Priority::render_badge($post_id);
         } elseif ($column === 'zcum_views') {
             $views = get_post_meta($post_id, '_zcum_total_views', true);
             echo esc_html(number_format_i18n((int)$views));
@@ -122,7 +122,8 @@ class ZCUM_List_Table {
      * @return array Modified sortable columns
      */
     public function make_sortable($columns) {
-        $columns['content_age'] = 'modified';
+        $columns['content_age'] = 'zcum_age';
+        $columns['zcum_priority'] = 'zcum_priority';
         $columns['zcum_views']  = 'zcum_views';
         $columns['zcum_score']  = 'zcum_score';
         return $columns;
@@ -147,24 +148,45 @@ class ZCUM_List_Table {
     }
 
     /**
-     * Handle sorting for custom columns
+     * Handle sorting for custom columns, keeping posts without data
      * 
      * @since 1.0.1
-     * @param WP_Query $query
+     * @param array    $clauses Query clauses
+     * @param WP_Query $query   Current query
+     * @return array
      */
-    public function handle_sorting($query) {
+    public function handle_sorting($clauses, $query) {
         if (!is_admin() || !$query->is_main_query()) {
-            return;
+            return $clauses;
         }
 
-        $orderby = $query->get('orderby');
+        global $wpdb;
+        $posts = $wpdb->posts;
+        $order = 'DESC' === strtoupper((string) $query->get('order')) ? 'DESC' : 'ASC';
 
-        if ('zcum_views' === $orderby) {
-            $query->set('meta_key', '_zcum_total_views');
-            $query->set('orderby', 'meta_value_num');
-        } elseif ('zcum_score' === $orderby) {
-            $query->set('meta_key', '_zcum_engagement_score');
-            $query->set('orderby', 'meta_value_num');
+        switch ($query->get('orderby')) {
+            case 'zcum_age':
+                $clauses['join'] .= ZCUM_Age_Calculator::review_join($posts);
+                $orderby = ZCUM_Age_Calculator::date_sql($posts);
+                break;
+            case 'zcum_priority':
+                $clauses['join'] .= ZCUM_Age_Calculator::review_join($posts) . ZCUM_Priority::views_join($posts);
+                // Unpublished posts rank last
+                $orderby = "CASE WHEN $posts.post_status = 'publish' THEN " . ZCUM_Priority::rank_sql($posts) . ' ELSE 5 END';
+                break;
+            case 'zcum_views':
+                $clauses['join'] .= ZCUM_Priority::views_join($posts);
+                $orderby = 'COALESCE(zcum_v.meta_value, 0)';
+                break;
+            case 'zcum_score':
+                $clauses['join'] .= ZCUM_Analytics_Engine::meta_join($posts, 'zcum_s', '_zcum_engagement_score', 'DECIMAL(20,2)');
+                $orderby = 'COALESCE(zcum_s.meta_value, 0)';
+                break;
+            default:
+                return $clauses;
         }
+
+        $clauses['orderby'] = "$orderby $order, $posts.ID $order";
+        return $clauses;
     }
 }

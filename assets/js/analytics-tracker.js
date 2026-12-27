@@ -12,20 +12,11 @@
         return;
     }
 
-    let { postId, restUrl, nonce, sessionId, enableClickTracking, enableTimeTracking, respectDNT } = zcumTracker;
+    const { postId, restUrl, restNonce, enableClickTracking, enableTimeTracking, respectDNT } = zcumTracker;
 
     // Respect Do Not Track header
     if (respectDNT && (navigator.doNotTrack === '1' || window.doNotTrack === '1')) {
         return; // Exit tracking completely
-    }
-
-    // Fallback if sessionId is empty or we want to persist across browser closure
-    if (!sessionId) {
-        sessionId = localStorage.getItem('zcum_session_id');
-        if (!sessionId) {
-            sessionId = 'sess_' + Math.random().toString(36).substr(2, 9) + Date.now();
-            localStorage.setItem('zcum_session_id', sessionId);
-        }
     }
 
     let startTime = Date.now();
@@ -36,23 +27,23 @@
      * 
      * @param {string} type 
      * @param {string|number} value 
-     * @param {boolean} useBeacon 
      */
-    function sendTracking(type, value = '', useBeacon = false) {
+    function sendTracking(type, value = '') {
         const payload = JSON.stringify({
             post_id: postId,
             event_type: type,
-            event_value: value,
-            session_id: sessionId
+            event_value: value
         });
 
-        // Use fetch with keepalive for reliable delivery (replaces sendBeacon)
+        const headers = { 'Content-Type': 'application/json' };
+        if (restNonce) {
+            headers['X-WP-Nonce'] = restNonce;
+        }
+
+        // keepalive lets the request finish after the page closes
         fetch(restUrl, {
             method: 'POST',
-            headers: {
-                'Content-Type': 'application/json',
-                'X-WP-Nonce': nonce
-            },
+            headers,
             body: payload,
             keepalive: true
         }).catch(() => { }); // Fail silently
@@ -68,7 +59,7 @@
     if (enableClickTracking) {
         document.addEventListener('click', (e) => {
             const link = e.target.closest('a');
-            if (link) {
+            if (link && link.href) {
                 sendTracking('click', link.href);
             }
         });
@@ -81,7 +72,7 @@
                 if (isVisible) {
                     const duration = Math.floor((Date.now() - startTime) / 1000);
                     if (duration > 0) {
-                        sendTracking('time', duration, true);
+                        sendTracking('time', duration);
                     }
                     isVisible = false;
                 }
@@ -94,9 +85,10 @@
         // Final duration on unload
         window.addEventListener('pagehide', () => {
             if (isVisible) {
+                isVisible = false; // visibilitychange fires next
                 const duration = Math.floor((Date.now() - startTime) / 1000);
                 if (duration > 0) {
-                    sendTracking('time', duration, true);
+                    sendTracking('time', duration);
                 }
             }
         });

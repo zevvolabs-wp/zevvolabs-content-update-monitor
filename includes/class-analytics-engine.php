@@ -49,8 +49,6 @@ class ZCUM_Analytics_Engine {
         $table_exists = $wpdb->get_var($wpdb->prepare("SHOW TABLES LIKE %s", $table_name)) === $table_name; // phpcs:ignore WordPress.DB.DirectDatabaseQuery
         
         if (!$table_exists) {
-            // Table doesn't exist, create it
-            // Table doesn't exist, create it
             self::create_table();
         }
         
@@ -107,7 +105,7 @@ class ZCUM_Analytics_Engine {
             'user_id'     => get_current_user_id(),
             'ip_address'  => isset($_SERVER['REMOTE_ADDR']) ? sanitize_text_field(wp_unslash($_SERVER['REMOTE_ADDR'])) : '',
             'user_agent'  => isset($_SERVER['HTTP_USER_AGENT']) ? sanitize_text_field(wp_unslash($_SERVER['HTTP_USER_AGENT'])) : '',
-            'created_at'  => current_time('mysql'),
+            'created_at'  => current_time('mysql', true),
         );
 
         $record = wp_parse_args($data, $defaults);
@@ -129,15 +127,16 @@ class ZCUM_Analytics_Engine {
 
         // Anonymize IP if setting enabled
         if (ZCUM_Settings::get('anonymize_ip')) {
-            $record['ip_address'] = $this->anonymize_ip($record['ip_address']);
+            $record['ip_address'] = wp_privacy_anonymize_ip($record['ip_address']);
         }
 
         $result = $wpdb->insert($table_name, $record); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
 
         if ($result) {
-            $this->update_post_meta_aggregates($record['post_id'], $record['event_type'], $record['event_value']);
+            $insert_id = $wpdb->insert_id;
             // Note: Cache is cleared during scheduled purges, not on every event for performance
-            return $wpdb->insert_id;
+            $this->update_post_meta_aggregates($record['post_id'], $record['event_type'], $record['event_value']);
+            return $insert_id;
         }
 
         return false;
@@ -162,18 +161,50 @@ class ZCUM_Analytics_Engine {
                 update_post_meta($post_id, '_zcum_total_clicks', $count + 1);
                 break;
             case 'time':
-                // Average time calculation (simplified for now)
-                $avg = (float) get_post_meta($post_id, '_zcum_avg_time', true);
-                $total_views = (int) get_post_meta($post_id, '_zcum_total_views', true);
-                if ($total_views > 0) {
-                    $new_avg = (($avg * ($total_views - 1)) + (float) $value) / $total_views;
-                    update_post_meta($post_id, '_zcum_avg_time', round($new_avg, 2));
+                $total = get_post_meta($post_id, '_zcum_time_total', true);
+                if ('' === $total) {
+                    // The log already includes this event
+                    $total = $this->rebuild_time_total($post_id);
+                } else {
+                    $total = (int) $total + absint($value);
                 }
+                update_post_meta($post_id, '_zcum_time_total', $total);
                 break;
+        }
+
+        // Average per visit, since one visit can send several time events
+        $views = (int) get_post_meta($post_id, '_zcum_total_views', true);
+        $total = get_post_meta($post_id, '_zcum_time_total', true);
+        if ('' !== $total && $views > 0) {
+            update_post_meta($post_id, '_zcum_avg_time', round((int) $total / $views, 2));
         }
 
         // Re-calculate engagement score
         $this->update_engagement_score($post_id);
+    }
+
+    /**
+     * Estimate total reading time, scaling logged visits to lifetime views
+     *
+     * @since 1.1.0
+     * @param int $post_id Post ID
+     * @return int Seconds
+     */
+    private function rebuild_time_total($post_id) {
+        global $wpdb;
+        $table_name = $wpdb->prefix . 'zcum_analytics';
+
+        // phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.DirectDatabaseQuery, PluginCheck.Security.DirectDB.UnescapedDBParameter
+        $row = $wpdb->get_row($wpdb->prepare(
+            "SELECT SUM(CASE WHEN event_type = 'time' THEN LEAST(CAST(event_value AS UNSIGNED), 3600) ELSE 0 END) as seconds,
+                    SUM(CASE WHEN event_type = 'view' THEN 1 ELSE 0 END) as views
+             FROM $table_name WHERE post_id = %d",
+            $post_id
+        ));
+        // phpcs:enable WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.DirectDatabaseQuery, PluginCheck.Security.DirectDB.UnescapedDBParameter
+
+        $views = max((int) $row->views, (int) get_post_meta($post_id, '_zcum_total_views', true));
+        return $row->views > 0 ? (int) round($row->seconds / $row->views * $views) : (int) $row->seconds;
     }
 
     /**
@@ -221,7 +252,7 @@ class ZCUM_Analytics_Engine {
         $post_type = isset($args['post_type']) ? sanitize_key($args['post_type']) : 'any';
         
         // Check cache first
-        $cache_key = 'zcum_stats_v2_' . $days . '_' . $post_type;
+        $cache_key = self::cache_key($days . '_' . $post_type);
         $cached = get_transient($cache_key);
         if (false !== $cached) {
             return $cached;
@@ -260,13 +291,14 @@ class ZCUM_Analytics_Engine {
 
         // Get summary counts
         // phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.DirectDatabaseQuery, PluginCheck.Security.DirectDB.UnescapedDBParameter
-        $summary = $wpdb->get_results("SELECT a.event_type, COUNT(*) as count, AVG(CAST(a.event_value AS UNSIGNED)) as avg_val, COUNT(DISTINCT a.session_id) as distinct_users 
+        $summary = $wpdb->get_results("SELECT a.event_type, COUNT(*) as count, SUM(CASE WHEN a.event_type = 'time' THEN CAST(a.event_value AS UNSIGNED) ELSE 0 END) as total_time, COUNT(DISTINCT a.session_id) as distinct_users
              FROM {$table_name} a 
              JOIN {$wpdb->posts} p ON a.post_id = p.ID
              WHERE $where_sql 
              GROUP BY a.event_type", ARRAY_A);
         // phpcs:enable WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.DirectDatabaseQuery, PluginCheck.Security.DirectDB.UnescapedDBParameter
 
+        $total_time = 0;
         foreach ($summary as $row) {
             if ($row['event_type'] === 'view') {
                 $stats['summary']['views'] = (int) $row['count'];
@@ -274,27 +306,31 @@ class ZCUM_Analytics_Engine {
             } elseif ($row['event_type'] === 'click') {
                 $stats['summary']['clicks'] = (int) $row['count'];
             } elseif ($row['event_type'] === 'time') {
-                $stats['summary']['time'] = round((float) $row['avg_val'], 1);
+                $total_time = (int) $row['total_time'];
             }
+        }
+        if ($stats['summary']['views'] > 0) {
+            $stats['summary']['time'] = round($total_time / $stats['summary']['views'], 1);
         }
 
         // Get timeline data
-        // Optimize: Fetch raw dates and aggregate in PHP to avoid temporary tables/filesort from GROUP BY DATE()
+        // Count per minute in UTC, then group by day in the site's timezone
         // phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.DirectDatabaseQuery, PluginCheck.Security.DirectDB.UnescapedDBParameter
-        $dates = $wpdb->get_col("SELECT a.created_at 
+        $minutes = $wpdb->get_results("SELECT LEFT(a.created_at, 16) as minute, COUNT(*) as total
              FROM {$table_name} a 
              JOIN {$wpdb->posts} p ON a.post_id = p.ID
              WHERE a.event_type = 'view' AND $where_sql 
-             ORDER BY a.created_at ASC");
+             GROUP BY minute
+             ORDER BY minute ASC", ARRAY_A);
         // phpcs:enable WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.DirectDatabaseQuery, PluginCheck.Security.DirectDB.UnescapedDBParameter
 
         $timeline_data = array();
-        foreach ($dates as $date_str) {
-            $day = substr($date_str, 0, 10);
+        foreach ($minutes as $row) {
+            $day = get_date_from_gmt($row['minute'] . ':00', 'Y-m-d');
             if (!isset($timeline_data[$day])) {
                 $timeline_data[$day] = 0;
             }
-            $timeline_data[$day]++;
+            $timeline_data[$day] += (int) $row['total'];
         }
 
         $timeline = array();
@@ -307,30 +343,24 @@ class ZCUM_Analytics_Engine {
         $threshold_aging = zcum_get_threshold('aging');
         $threshold_stale = zcum_get_threshold('stale');
         
-        $post_types_arr = ZCUM_Settings::get('post_types', array('post', 'page'));
-        $placeholders = implode(',', array_fill(0, count($post_types_arr), '%s'));
-        
-        // Count posts by age buckets
-        $sql = "SELECT 
-            SUM(CASE WHEN DATEDIFF(NOW(), post_modified) <= %d THEN 1 ELSE 0 END) as fresh,
-            SUM(CASE WHEN DATEDIFF(NOW(), post_modified) > %d AND DATEDIFF(NOW(), post_modified) <= %d THEN 1 ELSE 0 END) as aging,
-            SUM(CASE WHEN DATEDIFF(NOW(), post_modified) > %d AND DATEDIFF(NOW(), post_modified) <= %d THEN 1 ELSE 0 END) as stale,
-            SUM(CASE WHEN DATEDIFF(NOW(), post_modified) > %d THEN 1 ELSE 0 END) as very_stale
-            FROM {$wpdb->posts} 
-            WHERE post_status = 'publish' AND post_type IN ($placeholders)";
-            
-        $params = array(
-            $threshold_fresh,
-            $threshold_fresh, $threshold_aging,
-            $threshold_aging, $threshold_stale,
-            $threshold_stale
-        );
-        $params = array_merge($params, $post_types_arr);
-        
-        // phpcs:disable WordPress.DB.PreparedSQL.NotPrepared
-        $health_counts = $wpdb->get_row($wpdb->prepare($sql, $params), ARRAY_A); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
-        // phpcs:enable WordPress.DB.PreparedSQL.NotPrepared
-        
+        $post_types_arr = ZCUM_Settings::get_post_types();
+        $health_counts = array();
+
+        if ($post_types_arr) {
+            $placeholders = implode(',', array_fill(0, count($post_types_arr), '%s'));
+            $sql = "SELECT SUM(age <= %d) AS fresh, SUM(age > %d AND age <= %d) AS aging,
+                    SUM(age > %d AND age <= %d) AS stale, SUM(age > %d) AS very_stale
+                FROM (
+                    SELECT " . ZCUM_Age_Calculator::age_sql('p') . " AS age
+                    FROM {$wpdb->posts} p" . ZCUM_Age_Calculator::review_join('p') . "
+                    WHERE p.post_status = 'publish' AND p.post_type IN ($placeholders)
+                ) ages";
+            $params = array($threshold_fresh, $threshold_fresh, $threshold_aging, $threshold_aging, $threshold_stale, $threshold_stale);
+
+            // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.DirectDatabaseQuery, PluginCheck.Security.DirectDB.UnescapedDBParameter
+            $health_counts = $wpdb->get_row($wpdb->prepare($sql, array_merge($params, $post_types_arr)), ARRAY_A);
+        }
+
         $stats['health'] = array(
             (int)($health_counts['fresh'] ?? 0),
             (int)($health_counts['aging'] ?? 0),
@@ -340,8 +370,6 @@ class ZCUM_Analytics_Engine {
 
         $stats['timeline'] = $timeline;
 
-        // Cache for 1 hour
-        // Cache for 1 hour
         /**
          * Filter the final analytics stats.
          *
@@ -391,9 +419,6 @@ class ZCUM_Analytics_Engine {
     /**
      * Get top content based on views/score
      */
-    /**
-     * Get top content based on views/score
-     */
     public function get_top_content($args = array()) {
         global $wpdb;
         $table_name = $wpdb->prefix . 'zcum_analytics';
@@ -424,7 +449,7 @@ class ZCUM_Analytics_Engine {
                 COUNT(CASE WHEN a.event_type = 'view' THEN 1 END) as views,
                 COUNT(DISTINCT CASE WHEN a.event_type = 'view' THEN a.session_id END) as unique_views,
                 COUNT(CASE WHEN a.event_type = 'click' THEN 1 END) as clicks,
-                AVG(CASE WHEN a.event_type = 'time' THEN CAST(a.event_value AS DECIMAL(10,2)) END) as avg_time
+                SUM(CASE WHEN a.event_type = 'time' THEN CAST(a.event_value AS UNSIGNED) ELSE 0 END) / NULLIF(COUNT(CASE WHEN a.event_type = 'view' THEN 1 END), 0) as avg_time
              FROM {$table_name} a 
              JOIN {$wpdb->posts} p ON a.post_id = p.ID
              WHERE $where_sql 
@@ -467,29 +492,6 @@ class ZCUM_Analytics_Engine {
     }
 
     /**
-     * Anonymize IP address
-     * 
-     * @param string $ip
-     * @return string
-     */
-    private function anonymize_ip($ip) {
-        if (empty($ip)) return '';
-        
-        // Simple anonymization: replace last part with .0 or :0
-        if (strpos($ip, '.') !== false) {
-            $parts = explode('.', $ip);
-            $parts[3] = '0';
-            return implode('.', $parts);
-        } elseif (strpos($ip, ':') !== false) {
-            $parts = explode(':', $ip);
-            array_pop($parts);
-            return implode(':', $parts) . ':0000';
-        }
-        
-        return $ip;
-    }
-
-    /**
      * Purge old analytics data based on retention setting
      * 
      * @since 1.0.1
@@ -498,11 +500,11 @@ class ZCUM_Analytics_Engine {
         global $wpdb;
         $table_name = $wpdb->prefix . 'zcum_analytics';
         
-        $retention_days = absint(ZCUM_Settings::get('retention_days', 90));
+        $retention_days = max(1, absint(ZCUM_Settings::get('retention_days', 90)));
         
         // phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter, WordPress.DB.DirectDatabaseQuery
         $wpdb->query($wpdb->prepare(
-            "DELETE FROM $table_name WHERE created_at < DATE_SUB(NOW(), INTERVAL %d DAY)",
+            "DELETE FROM $table_name WHERE created_at < DATE_SUB(UTC_TIMESTAMP(), INTERVAL %d DAY)",
             $retention_days
         ));
         // phpcs:enable WordPress.DB.PreparedSQL.InterpolatedNotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter, WordPress.DB.DirectDatabaseQuery
@@ -512,13 +514,43 @@ class ZCUM_Analytics_Engine {
     }
 
     /**
+     * SQL join for one meta value per post, exposed as $alias.meta_value
+     *
+     * @since 1.1.0
+     * @param string $posts Alias or name of the posts table
+     * @param string $alias Alias for the joined value
+     * @param string $key   Meta key
+     * @param string $type  SQL type to cast to
+     * @return string
+     */
+    public static function meta_join($posts, $alias, $key, $type) {
+        global $wpdb;
+        // Grouped so that duplicate meta rows cannot repeat posts
+        return " LEFT JOIN (SELECT post_id, MAX(CAST(meta_value AS $type)) AS meta_value FROM {$wpdb->postmeta} WHERE meta_key = '$key' GROUP BY post_id) $alias ON $alias.post_id = $posts.ID";
+    }
+
+    /**
+     * Build a cache key that clear_stats_cache() invalidates
+     *
+     * @since 1.1.0
+     * @param string $name Name of the cached data
+     * @return string
+     */
+    public static function cache_key($name) {
+        return 'zcum_stats_' . get_option('zcum_stats_version', '0') . '_' . $name;
+    }
+
+    /**
      * Clear all analytics stats caches
      * 
      * @since 1.0.1
      */
-    private static function clear_stats_cache() {
+    public static function clear_stats_cache() {
         global $wpdb;
         
+        // Also invalidates copies in a persistent object cache
+        update_option('zcum_stats_version', uniqid(), false);
+
         // Delete all zcum_stats transients
         // phpcs:disable WordPress.DB.DirectDatabaseQuery
         $wpdb->query(
@@ -544,27 +576,12 @@ class ZCUM_Analytics_Engine {
         $result = $wpdb->query("TRUNCATE TABLE $table_name"); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
         // phpcs:enable WordPress.DB.PreparedSQL.InterpolatedNotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter
         
-        // Clear all caches
-        self::clear_stats_cache(); // Note: calling private method from static logic needs instance context IF not static. 
-        // Wait, clear_stats_cache is private function (instance method).
-        // I cannot call self::clear_stats_cache() if it's not static.
-        // I should just make it static or duplicate logic?
-        // Let's check clear_stats_cache definition. Step 517: `private function clear_stats_cache()`. Not static.
-        // But reset_analytics is static? `public static function reset_analytics()`.
-        // I should duplicate the cache clearing or instantiate?
-        // Better: Make helper reset cache logic here.
+        self::clear_stats_cache();
         
-        // Delete all zcum_stats transients
-        // phpcs:disable WordPress.DB.DirectDatabaseQuery
-        $wpdb->query(
-            "DELETE FROM {$wpdb->options} 
-             WHERE option_name LIKE '%transient_zcum_stats_%' 
-             OR option_name LIKE '%transient_timeout_zcum_stats_%'"
-        );
-        // phpcs:enable WordPress.DB.DirectDatabaseQuery
-        
-        // Clear post meta stats
-        $wpdb->query("DELETE FROM {$wpdb->postmeta} WHERE meta_key LIKE '_zcum_%'"); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+        // Keep review dates: they are not analytics
+        foreach (array('_zcum_total_views', '_zcum_total_clicks', '_zcum_time_total', '_zcum_avg_time', '_zcum_engagement_score') as $key) {
+            delete_post_meta_by_key($key);
+        }
         
         return $result;
     }

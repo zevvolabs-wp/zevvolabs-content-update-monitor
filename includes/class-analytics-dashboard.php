@@ -60,9 +60,8 @@ class ZCUM_Analytics_Dashboard {
             return;
         }
 
-        // Enqueue Chart.js from CDN
-        // Enqueue Chart.js from Local
-        wp_enqueue_script('chart-js', ZCUM_PLUGIN_URL . 'assets/js/chart.min.js', array(), '4.4.1', true);
+        // Keep this name: .gitignore drops *.min.js
+        wp_enqueue_script('zcum-chart-js', ZCUM_PLUGIN_URL . 'assets/js/chart.umd.js', array(), '4.4.1', true);
 
         // Enqueue custom assets
         wp_enqueue_style(
@@ -75,7 +74,7 @@ class ZCUM_Analytics_Dashboard {
         wp_enqueue_script(
             'zcum-analytics-ui',
             ZCUM_PLUGIN_URL . 'assets/js/analytics-ui.js',
-            array('chart-js', 'jquery'),
+            array('zcum-chart-js', 'jquery'),
             ZCUM_VERSION,
             true
         );
@@ -140,7 +139,7 @@ class ZCUM_Analytics_Dashboard {
                     <select id="zcum-post-type-filter" class="zcum-select">
                         <option value="any"><?php esc_html_e('All Post Types', 'zevvolabs-content-update-monitor'); ?></option>
                         <?php
-                        $monitored_types = ZCUM_Settings::get('post_types', array('post', 'page'));
+                        $monitored_types = ZCUM_Settings::get_post_types();
                         foreach ($monitored_types as $type) {
                             $obj = get_post_type_object($type);
                             if ($obj) {
@@ -341,21 +340,32 @@ class ZCUM_Analytics_Dashboard {
     header('Content-Disposition: attachment; filename=zcum-analytics-' . $post_type . '-' . $days . 'days-' . gmdate('Y-m-d') . '.csv');
 
         $output = fopen('php://output', 'w');
-        fputcsv($output, array('Post ID', 'Title', 'Event Type', 'Value', 'Date'));
+        fputcsv($output, array('Post ID', 'Title', 'Event Type', 'Value', 'Date'), ',', '"', '');
 
         foreach ($results as $row) {
             $post_title = get_the_title($row['post_id']);
             fputcsv($output, array(
                 $row['post_id'],
-                $post_title,
+                $this->escape_csv($post_title),
                 $row['event_type'],
-                $row['event_value'],
-                $row['created_at']
-            ));
+                $this->escape_csv($row['event_value']),
+                get_date_from_gmt($row['created_at'])
+            ), ',', '"', '');
         }
 
         fclose($output); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fclose
         exit;
+    }
+
+    /**
+     * Stop spreadsheet apps from running a cell as a formula
+     *
+     * @since 1.1.0
+     * @param string $value Cell value
+     * @return string
+     */
+    private function escape_csv($value) {
+        return preg_match('/^\s*[=+\-@]|^[\t\r\n]/', $value) ? "'" . $value : $value;
     }
 
     /**
@@ -365,19 +375,7 @@ class ZCUM_Analytics_Dashboard {
      * @return array
      */
     private function get_monitored_content() {
-        $args = array(
-            'post_type'      => ZCUM_Settings::get('post_types', array('post', 'page')),
-            'post_status'    => 'publish',
-            'posts_per_page' => 10,
-            'orderby'        => 'modified',
-            'order'          => 'ASC',
-            'no_found_rows'  => true,
-            'update_post_meta_cache' => false,
-            'update_post_term_cache' => false,
-        );
-        
-        $query = new WP_Query($args);
-        return $query->posts;
+        return ZCUM_Priority::load_posts(ZCUM_Priority::get_post_ids(10));
     }
 
     /**
@@ -393,8 +391,6 @@ class ZCUM_Analytics_Dashboard {
         }
 
         $days = isset($_POST['days']) ? absint($_POST['days']) : 30;
-        $post_type = isset($_POST['post_type']) ? sanitize_key($_POST['post_type']) : 'any';
-        
         $post_type = isset($_POST['post_type']) ? sanitize_key($_POST['post_type']) : 'any';
         $engine = new ZCUM_Analytics_Engine();
         $stats = $engine->get_stats(array(
@@ -494,8 +490,6 @@ class ZCUM_Analytics_Dashboard {
 
         $response = wp_remote_post($google_form_url, array(
             'body' => $body,
-            'blocking' => true, // Changed to true for debugging
-            'sslverify' => false,
         ));
 
         if (is_wp_error($response)) {

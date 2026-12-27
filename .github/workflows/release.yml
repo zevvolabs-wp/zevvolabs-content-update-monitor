@@ -45,7 +45,7 @@ jobs:
           
           # Remove Git and GitHub files (not needed in WordPress.org package)
           rm -rf .github/
-          rm -f .gitignore
+          rm -f .gitignore .gitignore-*
           
           # Remove development/test files if they exist
           # Keep readme.txt (required for WordPress.org), remove other markdown files
